@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halaman Super Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .active-link { background-color: #374151; color: white; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+        .calendar-day { padding: 8px; text-align: center; border-radius: 4px; cursor: pointer; transition: background-color 0.2s, transform 0.1s; }
+        .calendar-day:hover { background-color: #e5e7eb; transform: scale(1.05); }
+        .available { background-color: #d1fae5; color: #065f46; }
+        .booked { background-color: #fee2e2; color: #991b1b; }
+        .disabled-day { color: #9ca3af; cursor: not-allowed; background-color: #f3f4f6; }
+        .today { border: 2px solid #3b82f6; font-weight: bold; }
+        .dashboard-card { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .dashboard-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans antialiased">
+    <div class="flex min-h-screen">
+        <aside class="w-64 bg-gray-800 text-white flex flex-col">
+            <div class="p-6 text-2xl font-bold text-center border-b border-gray-700">Admin Panel</div>
+            <nav class="flex-1 px-4 py-6">
+                <ul>
+                    <li class="mb-2"><a href="#dashboard" class="menu-item flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2-2m0 0l7-7 7 7"></path></svg><span>Dashboard</span></a></li>
+                    <li class="mb-2"><a href="#users" class="menu-item flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21a3 3 0 00-3-3H6a3 3 0 00-3 3v1h12v-1z"></path></svg><span>Manajemen Pengguna</span></a></li>
+                    <li class="mb-2"><a href="#events" class="menu-item flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3h8v4m-8 4h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8s-9-3.582-9-8 4.03-8 9-8 9 3.582 9 8z"></path></svg><span>Manajemen Event</span></a></li>
+                    <li class="mb-2"><a href="#news" class="menu-item flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-4 6h4m-4 4h4m-4-8h4"></path></svg><span>Manajemen Berita</span></a></li>
+                    <li class="mb-2"><a href="#partners" class="menu-item flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg><span>Manajemen Partner & Sertifikasi</span></a></li>
+                    <li class="mb-2"><a href="#promos" class="menu-item flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4H5z"></path></svg><span>Manajemen Promo</span></a></li>
+                    <li class="mb-2"><a href="#rooms" class="menu-item flex items-center p-3 text-gray-300 hover:bg-gray-700 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg><span>Manajemen Fasilitas & Progam</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-8 overflow-y-auto">
+            <header class="flex justify-between items-center mb-6">
+                <h1 id="main-title" class="text-3xl font-semibold text-gray-800">Dashboard</h1>
+            </header>
+            
+            <div id="content-area">
+                <section id="dashboard" class="content-section active">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between dashboard-card" data-target="#users">
+                            <div>
+                                <h3 class="text-gray-500 font-semibold">Total Pengguna</h3>
+                                <p id="summary-users-count" class="text-4xl font-bold text-gray-800">0</p>
+                                <span class="text-blue-500 hover:underline text-sm nav-link">Lihat Detail &rarr;</span>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full"><svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.653-.124-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.653.124-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between dashboard-card" data-target="#rooms">
+                            <div>
+                                <h3 class="text-gray-500 font-semibold">Total Ruangan</h3>
+                                <p id="summary-rooms-count" class="text-4xl font-bold text-gray-800">0</p>
+                                <span id="summary-rooms-detail" class="text-sm text-green-600 font-semibold">0 Tersedia</span>
+                            </div>
+                             <div class="bg-green-100 p-3 rounded-full"><svg class="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between dashboard-card" data-target="#events">
+                            <div>
+                                <h3 class="text-gray-500 font-semibold">Total Event</h3>
+                                <p id="summary-events-count" class="text-4xl font-bold text-gray-800">0</p>
+                                <span class="text-blue-500 hover:underline text-sm nav-link">Lihat Detail &rarr;</span>
+                            </div>
+                             <div class="bg-purple-100 p-3 rounded-full"><svg class="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3h8v4m-8 4h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8s-9-3.582-9-8 4.03-8 9-8 9 3.582 9 8z"></path></svg></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between dashboard-card" data-target="#news">
+                            <div>
+                                <h3 class="text-gray-500 font-semibold">Total Berita</h3>
+                                <p id="summary-news-count" class="text-4xl font-bold text-gray-800">0</p>
+                                <span class="text-blue-500 hover:underline text-sm nav-link">Lihat Detail &rarr;</span>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-full"><svg class="w-8 h-8 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-4 6h4m-4 4h4m-4-8h4"></path></svg></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between dashboard-card" data-target="#partners">
+                            <div>
+                                <h3 class="text-gray-500 font-semibold">Partner & Sertifikasi</h3>
+                                <p id="summary-partners-count" class="text-4xl font-bold text-gray-800">0</p>
+                                <span class="text-blue-500 hover:underline text-sm nav-link">Lihat Detail &rarr;</span>
+                            </div>
+                             <div class="bg-gray-100 p-3 rounded-full"><svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg flex items-center justify-between dashboard-card" data-target="#promos">
+                            <div>
+                                <h3 class="text-gray-500 font-semibold">Total Promo</h3>
+                                <p id="summary-promos-count" class="text-4xl font-bold text-gray-800">0</p>
+                                <span class="text-blue-500 hover:underline text-sm nav-link">Lihat Detail &rarr;</span>
+                            </div>
+                             <div class="bg-red-100 p-3 rounded-full"><svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4H5z"></path></svg></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="users" class="content-section"><div class="bg-white rounded-lg shadow-lg p-6"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold text-gray-800">Daftar Pengguna</h3><button id="add-user-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Tambah Pengguna</button></div><div class="overflow-x-auto"><table class="min-w-full leading-normal"><thead><tr><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Nama</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Email</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Peran</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Aksi</th></tr></thead><tbody id="users-table-body"></tbody></table></div></div></section>
+                <section id="events" class="content-section"><div class="bg-white rounded-lg shadow-lg p-6"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold text-gray-800">Daftar Event</h3><button id="add-event-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Buat Event Baru</button></div><div class="overflow-x-auto"><table class="min-w-full leading-normal"><thead><tr><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Gambar</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Judul & Teks</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Link</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Aksi</th></tr></thead><tbody id="events-table-body"></tbody></table></div></div></section>
+                <section id="news" class="content-section"><div class="bg-white rounded-lg shadow-lg p-6"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold text-gray-800">Daftar Berita</h3><button id="add-news-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Buat Berita Baru</button></div><div class="overflow-x-auto"><table class="min-w-full leading-normal"><thead><tr><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Gambar</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Judul & Teks</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Aksi</th></tr></thead><tbody id="news-table-body"></tbody></table></div></div></section>
+                <section id="partners" class="content-section"><div class="bg-white rounded-lg shadow-lg p-6"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold text-gray-800">Daftar Partner & Sertifikasi</h3><div class="flex space-x-2"><button id="add-partner-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Tambahkan Partner</button><button id="add-certification-btn" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">Tambahkan Sertifikasi</button></div></div><div class="overflow-x-auto"><table class="min-w-full leading-normal"><thead><tr><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Tipe</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Nama</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Foto</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Aksi</th></tr></thead><tbody id="partners-table-body"></tbody></table></div></div></section>
+                <section id="promos" class="content-section"><div class="bg-white rounded-lg shadow-lg p-6"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-semibold text-gray-800">Daftar Promo</h3><button id="add-promo-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Buat Promo Baru</button></div><div class="mb-4"><input type="text" id="search-promos" placeholder="Cari promo berdasarkan judul..." class="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></div><div class="overflow-x-auto"><table id="promos-table" class="min-w-full leading-normal"><thead><tr><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Gambar</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Judul & Teks</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Harga Promo</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Aksi</th></tr></thead><tbody id="promos-table-body"></tbody></table></div></div></section>
+                <section id="rooms" class="content-section"><div class="bg-white rounded-lg shadow-lg p-6"><div class="flex flex-col sm:flex-row justify-between items-center mb-4 space-y-2 sm:space-y-0"><h3 class="text-xl font-semibold text-gray-800">Daftar Ruangan</h3><button id="add-room-btn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 w-full sm:w-auto">Tambah Ruangan Baru</button></div><div class="flex flex-col sm:flex-row gap-4 mb-4"><input type="text" id="search-rooms" placeholder="Cari ruangan..." class="w-full sm:w-1/2 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><select id="filter-category" class="w-full sm:w-1/4 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="">Semua Kategori</option><option value="Ruang Meeting">Ruang Meeting</option><option value="Co-working">Co-working</option><option value="Studio Fotografi">Studio Fotografi</option><option value="Aula">Aula</option></select><select id="filter-status" class="w-full sm:w-1/4 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="">Semua Status</option><option value="Tersedia">Tersedia</option><option value="Tidak Tersedia">Tidak Tersedia</option><option value="Dalam Perbaikan">Dalam Perbaikan</option></select></div><div class="overflow-x-auto"><table id="rooms-table" class="min-w-full leading-normal"><thead><tr><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Foto</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Nama & Deskripsi</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Kategori</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Peralatan</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Harga & Kapasitas</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Lokasi & Status</th><th class="px-5 py-3 border-b-2 bg-gray-100 text-left text-xs font-semibold uppercase">Aksi</th></tr></thead><tbody id="rooms-table-body"></tbody></table></div></div></section>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-container">
+        <div id="event-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 class="text-2xl font-semibold modal-title">Tambah Event</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><form id="event-form" class="mt-4"><input type="hidden" id="event-id"><div class="mb-4"><label for="event-title" class="block text-sm font-bold mb-2">Judul</label><input type="text" id="event-title" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-4"><label for="event-text" class="block text-sm font-bold mb-2">Deskripsi</label><textarea id="event-text" class="shadow border rounded w-full py-2 px-3" rows="3"></textarea></div><div class="mb-4"><label for="event-link" class="block text-sm font-bold mb-2">Link</label><input type="url" id="event-link" class="shadow border rounded w-full py-2 px-3"></div><div class="mb-4"><label for="event-image" class="block text-sm font-bold mb-2">Gambar</label><input type="text" id="event-image" class="shadow border rounded w-full py-2 px-3" placeholder="URL Gambar..."></div><div class="flex justify-end mt-4"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">Batal</button><button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Simpan</button></div></form></div></div>
+        <div id="news-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 class="text-2xl font-semibold modal-title">Tambah Berita</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><form id="news-form" class="mt-4"><input type="hidden" id="news-id"><div class="mb-4"><label for="news-title" class="block text-sm font-bold mb-2">Judul</label><input type="text" id="news-title" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-4"><label for="news-content" class="block text-sm font-bold mb-2">Teks Ringkas</label><textarea id="news-content" class="shadow border rounded w-full py-2 px-3" rows="3"></textarea></div><div class="mb-4"><label for="news-image" class="block text-sm font-bold mb-2">Gambar</label><input type="text" id="news-image" class="shadow border rounded w-full py-2 px-3" placeholder="URL Gambar..."></div><div class="flex justify-end mt-4"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">Batal</button><button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Simpan</button></div></form></div></div>
+        <div id="partner-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 class="text-2xl font-semibold modal-title">Tambah Partner</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><form id="partner-form" class="mt-4"><input type="hidden" id="partner-id"><input type="hidden" id="partner-type" value="Partner"><div class="mb-4"><label for="partner-name" class="block text-sm font-bold mb-2">Nama</label><input type="text" id="partner-name" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-4"><label for="partner-image" class="block text-sm font-bold mb-2">Logo</label><input type="text" id="partner-image" class="shadow border rounded w-full py-2 px-3" placeholder="URL Logo..."></div><div class="flex justify-end mt-4"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">Batal</button><button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Simpan</button></div></form></div></div>
+        <div id="certification-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 class="text-2xl font-semibold modal-title">Tambah Sertifikasi</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><form id="certification-form" class="mt-4"><input type="hidden" id="certification-id"><input type="hidden" id="certification-type" value="Sertifikasi"><div class="mb-4"><label for="certification-name" class="block text-sm font-bold mb-2">Nama</label><input type="text" id="certification-name" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-4"><label for="certification-image" class="block text-sm font-bold mb-2">Gambar</label><input type="text" id="certification-image" class="shadow border rounded w-full py-2 px-3" placeholder="URL Gambar..."></div><div class="flex justify-end mt-4"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">Batal</button><button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">Simpan</button></div></form></div></div>
+        <div id="promo-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 class="text-2xl font-semibold modal-title">Tambah Promo</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><form id="promo-form" class="mt-4"><input type="hidden" id="promo-id"><div class="mb-4"><label for="promo-title" class="block text-sm font-bold mb-2">Judul</label><input type="text" id="promo-title" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-4"><label for="promo-text" class="block text-sm font-bold mb-2">Deskripsi</label><textarea id="promo-text" class="shadow border rounded w-full py-2 px-3" rows="3"></textarea></div><div class="mb-4"><label for="promo-price" class="block text-sm font-bold mb-2">Harga</label><input type="text" id="promo-price" class="shadow border rounded w-full py-2 px-3"></div><div class="mb-4"><label for="promo-image" class="block text-sm font-bold mb-2">Gambar</label><input type="text" id="promo-image" class="shadow border rounded w-full py-2 px-3" placeholder="URL Gambar..."></div><div class="flex justify-end mt-4"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">Batal</button><button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Simpan</button></div></form></div></div>
+        <div id="user-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 class="text-2xl font-semibold modal-title">Tambah Pengguna</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><form id="user-form" class="mt-4"><input type="hidden" id="user-id"><div class="mb-4"><label for="user-name" class="block text-sm font-bold mb-2">Nama</label><input type="text" id="user-name" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-4"><label for="user-email" class="block text-sm font-bold mb-2">Email</label><input type="email" id="user-email" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-6"><label for="user-role" class="block text-sm font-bold mb-2">Peran</label><select id="user-role" class="shadow border rounded w-full py-2 px-3"><option value="Admin">Admin</option><option value="Editor">Editor</option><option value="Viewer">Viewer</option></select></div><div class="flex items-center justify-end"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">Batal</button><button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Simpan</button></div></form></div></div>
+        <div id="room-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden overflow-y-auto py-10"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 class="text-2xl font-semibold modal-title">Tambah Ruangan</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><form id="room-form" class="mt-4"><input type="hidden" id="room-id"><div class="mb-4"><label for="room-name" class="block text-sm font-bold mb-2">Nama</label><input type="text" id="room-name" class="shadow border rounded w-full py-2 px-3" required></div><div class="mb-4"><label for="room-category" class="block text-sm font-bold mb-2">Kategori</label><select id="room-category" class="shadow border rounded w-full py-2 px-3"><option value="Ruang Meeting">Ruang Meeting</option><option value="Co-working">Co-working</option><option value="Studio Fotografi">Studio Fotografi</option><option value="Aula">Aula</option></select></div><div class="mb-4"><label for="room-description" class="block text-sm font-bold mb-2">Deskripsi</label><textarea id="room-description" class="shadow border rounded w-full py-2 px-3" rows="3"></textarea></div><div class="mb-4"><label for="room-equipment" class="block text-sm font-bold mb-2">Peralatan (,) </label><input id="room-equipment" class="shadow border rounded w-full py-2 px-3" placeholder="Proyektor, Papan Tulis, Mic"></div><div class="grid grid-cols-2 gap-4 mb-4"><div><label for="room-price" class="block text-sm font-bold mb-2">Harga</label><input type="text" id="room-price" class="shadow border rounded w-full py-2 px-3" placeholder="Rp 150.000 / jam" required></div><div><label for="room-capacity" class="block text-sm font-bold mb-2">Kapasitas</label><input type="number" id="room-capacity" class="shadow border rounded w-full py-2 px-3" placeholder="10" required></div></div><div class="mb-4"><label for="room-location" class="block text-sm font-bold mb-2">Lokasi</label><input type="text" id="room-location" class="shadow border rounded w-full py-2 px-3" placeholder="Gedung Utama, Lantai 2"></div><div class="mb-6"><label for="room-status" class="block text-sm font-bold mb-2">Status</label><select id="room-status" class="shadow border rounded w-full py-2 px-3"><option value="Tersedia">Tersedia</option><option value="Tidak Tersedia">Tidak Tersedia</option><option value="Dalam Perbaikan">Dalam Perbaikan</option></select></div><div class="flex items-center justify-end"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded mr-2">Batal</button><button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Simpan</button></div></form></div></div>
+        <div id="booking-calendar-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden"><div class="bg-white rounded-lg shadow-xl w-full max-w-2xl p-6"><div class="flex justify-between items-center pb-3 border-b"><h3 id="calendar-title" class="text-2xl font-semibold">Kalender Pemesanan</h3><button class="close-modal-btn text-gray-400 hover:text-gray-600">&times;</button></div><div class="mt-4"><div class="flex justify-between items-center mb-4"><button id="prev-month-btn" class="p-2 rounded-full hover:bg-gray-200">&lt;</button><span id="month-year-display" class="text-lg font-bold"></span><button id="next-month-btn" class="p-2 rounded-full hover:bg-gray-200">&gt;</button></div><div class="grid grid-cols-7 gap-2 text-center font-bold text-gray-600 mb-2"><div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div></div><div id="calendar-grid-body" class="calendar-grid text-sm"></div></div><div class="flex justify-end mt-6"><button type="button" class="cancel-modal-btn bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">Tutup</button></div></div></div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // --- DATABASE SIMULATION ---
+        const db = {
+            users: [
+                { id: 1, name: 'Joko Susanto', email: 'joko.s@example.com', role: 'Admin', avatar: 'https://via.placeholder.com/40/334155/FFFFFF?text=JS' },
+                { id: 2, name: 'Siti Aminah', email: 'siti.a@example.com', role: 'Editor', avatar: 'https://via.placeholder.com/40/be123c/FFFFFF?text=SA' },
+            ],
+            events: [
+                { id: 1, title: 'Webinar AI & Machine Learning', text: 'Pelajari dasar-dasar AI dari para ahli.', link: 'https://example.com/webinar', image: 'https://via.placeholder.com/100/1E88E5/FFFFFF?text=AI' },
+            ],
+            news: [
+                { id: 1, title: 'Peluncuran Fitur Unggulan', content: 'Kami dengan bangga mengumumkan fitur terbaru.', image: 'https://via.placeholder.com/100/4CAF50/FFFFFF?text=New' },
+            ],
+            partners: [
+                { id: 1, type: 'Partner', name: 'Microsoft', image: 'https://via.placeholder.com/80/0078D4/FFFFFF?text=MS' },
+                { id: 2, type: 'Sertifikasi', name: 'AWS Certified', image: 'https://via.placeholder.com/80/FF9900/FFFFFF?text=AWS' },
+            ],
+            promos: [
+                { id: 1, title: 'Diskon 50% Kursus Desain Web', text: 'Dapatkan kursus lengkap dengan harga setengahnya!', price: 'Rp 500.000', image: 'https://via.placeholder.com/100/1E88E5/FFFFFF?text=50%25' },
+                { id: 2, title: 'Beli 1 Gratis 1: Kelas Data Science', text: 'Ajak temanmu untuk belajar data science bersama!', price: 'Rp 1.500.000', image: 'https://via.placeholder.com/100/FF5722/FFFFFF?text=BOGO' },
+            ],
+            rooms: [
+                { id: 1, name: 'Ruangan Meeting B-2', description: 'Ruangan modern untuk rapat tim kecil.', category: 'Ruang Meeting', equipment: ['Proyektor', 'Papan Tulis', 'Mic'], price: 'Rp 150.000 / jam', capacity: 10, location: 'Gedung Utama, Lantai 2', status: 'Tersedia', images: ['https://via.placeholder.com/100/1E88E5/FFFFFF?text=R1'], bookedDates: [3, 4, 9, 12, 21] },
+                { id: 2, name: 'Studio Foto C-1', description: 'Studio serbaguna untuk fotografi.', category: 'Studio Fotografi', equipment: ['Lampu Studio', 'Background', 'Tripod'], price: 'Rp 250.000 / jam', capacity: 5, location: 'Gedung Utama, Lantai 3', status: 'Tersedia', images: ['https://via.placeholder.com/100/A2A2A2/FFFFFF?text=S1'], bookedDates: [5, 10, 11, 15, 24, 25] },
+                 { id: 3, name: 'Aula Serbaguna', description: 'Aula besar untuk acara seminar.', category: 'Aula', equipment: ['Sound System', 'Panggung'], price: 'Rp 1.000.000 / 4 jam', capacity: 200, location: 'Gedung Utama, Lantai 5', status: 'Dalam Perbaikan', images: ['https://via.placeholder.com/100/FF5722/FFFFFF?text=Aula'], bookedDates: [] },
+            ]
+        };
+
+        const mainTitle = document.getElementById('main-title');
+        
+        // --- GENERAL HELPER FUNCTIONS ---
+        const showModal = (modalId) => document.getElementById(modalId).classList.remove('hidden');
+        const hideModal = (modalId) => document.getElementById(modalId).classList.add('hidden');
+        
+        const setupModal = (modalId, formId, onOpen) => {
+            const modal = document.getElementById(modalId);
+            const form = document.getElementById(formId);
+            modal.querySelectorAll('.close-modal-btn, .cancel-modal-btn').forEach(btn => btn.addEventListener('click', () => hideModal(modalId)));
+            if (onOpen) onOpen(form, modal.querySelector('.modal-title'));
+        };
+        
+        const handleFormSubmit = (formId, dataKey, renderFn, fieldMappings) => {
+            document.getElementById(formId).addEventListener('submit', (e) => {
+                e.preventDefault();
+                const form = e.target;
+                const id = form.querySelector('input[type="hidden"]').value;
+                const newEntry = { id: id ? parseInt(id) : Date.now() };
+                Object.entries(fieldMappings).forEach(([field, selector]) => {
+                    newEntry[field] = form.querySelector(selector).value;
+                });
+                
+                if (id) {
+                    db[dataKey] = db[dataKey].map(item => item.id == id ? { ...item, ...newEntry } : item);
+                } else {
+                    db[dataKey].push(newEntry);
+                }
+                renderFn();
+                hideModal(form.closest('.fixed').id);
+            });
+        };
+
+        const setupCrudButtons = (tableBodyId, dataKey, renderFn, modalId, fieldMappings, onEdit) => {
+            document.getElementById(tableBodyId).addEventListener('click', (e) => {
+                const row = e.target.closest('tr');
+                if (!row) return;
+                const id = row.dataset.id;
+                
+                if (e.target.matches('.edit-btn')) {
+                    const item = db[dataKey].find(i => i.id == id);
+                    const form = document.getElementById(modalId).querySelector('form');
+                    form.querySelector('input[type="hidden"]').value = item.id;
+                    Object.entries(fieldMappings).forEach(([field, selector]) => {
+                        form.querySelector(selector).value = item[field];
+                    });
+                    if (onEdit) onEdit(form, item);
+                    form.closest('.fixed').querySelector('.modal-title').textContent = 'Edit Data';
+                    showModal(modalId);
+                }
+                
+                if (e.target.matches('.delete-btn')) {
+                    if (confirm('Apakah Anda yakin ingin menghapus data ini?')) {
+                        db[dataKey] = db[dataKey].filter(i => i.id != id);
+                        renderFn();
+                    }
+                }
+            });
+        };
+
+        // --- RENDER FUNCTION: DASHBOARD ---
+        const renderDashboard = () => {
+            document.getElementById('summary-users-count').textContent = db.users.length;
+            
+            const totalRooms = db.rooms.length;
+            const availableRooms = db.rooms.filter(r => r.status === 'Tersedia').length;
+            document.getElementById('summary-rooms-count').textContent = totalRooms;
+            document.getElementById('summary-rooms-detail').textContent = `${availableRooms} Tersedia`;
+
+            document.getElementById('summary-events-count').textContent = db.events.length;
+            document.getElementById('summary-news-count').textContent = db.news.length;
+            document.getElementById('summary-partners-count').textContent = db.partners.length;
+            document.getElementById('summary-promos-count').textContent = db.promos.length;
+        };
+
+        // --- NAVIGATION ---
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active-link'));
+                this.classList.add('active-link');
+                document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+                const targetId = this.getAttribute('href').substring(1);
+                document.getElementById(targetId).classList.add('active');
+                mainTitle.textContent = this.querySelector('span').textContent;
+            });
+        });
+
+        // Dashboard card navigation
+        document.getElementById('dashboard').addEventListener('click', e => {
+            const card = e.target.closest('.dashboard-card');
+            if (card) {
+                const targetMenu = document.querySelector(`.menu-item[href="${card.dataset.target}"]`);
+                if(targetMenu) targetMenu.click();
+            }
+        });
+
+        // --- CRUD IMPLEMENTATION FOR EACH MODULE ---
+
+        // Events
+        const renderEvents = () => {
+            const tbody = document.getElementById('events-table-body');
+            tbody.innerHTML = db.events.map(event => `
+                <tr data-id="${event.id}">
+                    <td class="px-5 py-5 border-b bg-white text-sm"><img src="${event.image}" class="w-24 h-24 object-cover rounded"></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><div class="font-bold">${event.title}</div><p class="text-xs text-gray-600">${event.text}</p></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><a href="${event.link}" target="_blank" class="text-blue-500 hover:underline">Link</a></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><button class="edit-btn text-blue-600 mr-2">Edit</button><button class="delete-btn text-red-600">Hapus</button></td>
+                </tr>`).join('');
+            renderDashboard();
+        };
+        document.getElementById('add-event-btn').addEventListener('click', () => { document.getElementById('event-form').reset(); document.getElementById('event-modal').querySelector('.modal-title').textContent = 'Tambah Event'; showModal('event-modal'); });
+        handleFormSubmit('event-form', 'events', renderEvents, { title: '#event-title', text: '#event-text', link: '#event-link', image: '#event-image' });
+        setupCrudButtons('events-table-body', 'events', renderEvents, 'event-modal', { title: '#event-title', text: '#event-text', link: '#event-link', image: '#event-image' });
+
+        // News
+        const renderNews = () => {
+            const tbody = document.getElementById('news-table-body');
+            tbody.innerHTML = db.news.map(item => `
+                <tr data-id="${item.id}">
+                    <td class="px-5 py-5 border-b bg-white text-sm"><img src="${item.image}" class="w-24 h-24 object-cover rounded"></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><div class="font-bold">${item.title}</div><p class="text-xs text-gray-600">${item.content}</p></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><button class="edit-btn text-blue-600 mr-2">Edit</button><button class="delete-btn text-red-600">Hapus</button></td>
+                </tr>`).join('');
+            renderDashboard();
+        };
+        document.getElementById('add-news-btn').addEventListener('click', () => { document.getElementById('news-form').reset(); document.getElementById('news-modal').querySelector('.modal-title').textContent = 'Tambah Berita'; showModal('news-modal'); });
+        handleFormSubmit('news-form', 'news', renderNews, { title: '#news-title', content: '#news-content', image: '#news-image' });
+        setupCrudButtons('news-table-body', 'news', renderNews, 'news-modal', { title: '#news-title', content: '#news-content', image: '#news-image' });
+
+        // Partners & Certifications
+        const renderPartners = () => {
+            const tbody = document.getElementById('partners-table-body');
+            tbody.innerHTML = db.partners.map(item => `
+                <tr data-id="${item.id}">
+                    <td class="px-5 py-5 border-b bg-white text-sm">${item.type}</td>
+                    <td class="px-5 py-5 border-b bg-white text-sm">${item.name}</td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><img src="${item.image}" class="w-16 h-16 object-contain"></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><button class="edit-btn text-blue-600 mr-2">Edit</button><button class="delete-btn text-red-600">Hapus</button></td>
+                </tr>`).join('');
+            renderDashboard();
+        };
+        document.getElementById('add-partner-btn').addEventListener('click', () => { document.getElementById('partner-form').reset(); showModal('partner-modal'); });
+        document.getElementById('add-certification-btn').addEventListener('click', () => { document.getElementById('certification-form').reset(); showModal('certification-modal'); });
+        handleFormSubmit('partner-form', 'partners', renderPartners, { name: '#partner-name', image: '#partner-image', type: '#partner-type' });
+        handleFormSubmit('certification-form', 'partners', renderPartners, { name: '#certification-name', image: '#certification-image', type: '#certification-type' });
+        document.getElementById('partners-table-body').addEventListener('click', (e) => {
+            const row = e.target.closest('tr');
+            if (!row) return;
+            const id = row.dataset.id;
+            const item = db.partners.find(i => i.id == id);
+            if(!item) return;
+            const modalId = item.type === 'Partner' ? 'partner-modal' : 'certification-modal';
+            const form = document.getElementById(modalId).querySelector('form');
+            if (e.target.matches('.edit-btn')) {
+                form.querySelector('input[type="hidden"]').value = item.id;
+                form.querySelector('input[type="text"]').value = item.name;
+                form.querySelector('input[placeholder*="URL"]').value = item.image;
+                showModal(modalId);
+            }
+            if (e.target.matches('.delete-btn')) {
+                 if (confirm('Apakah Anda yakin?')) { db.partners = db.partners.filter(i => i.id != id); renderPartners(); }
+            }
+        });
+
+        // Promos
+        const renderPromos = () => {
+            const searchTerm = document.getElementById('search-promos').value.toLowerCase();
+            const filtered = db.promos.filter(p => p.title.toLowerCase().includes(searchTerm));
+            const tbody = document.getElementById('promos-table-body');
+            tbody.innerHTML = filtered.map(promo => `
+                <tr data-id="${promo.id}">
+                    <td class="px-5 py-5 border-b bg-white text-sm"><img src="${promo.image}" class="w-24 h-24 object-cover rounded"></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><div class="font-bold">${promo.title}</div><p class="text-xs text-gray-600">${promo.text}</p></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm">${promo.price}</td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><button class="edit-btn text-blue-600 mr-2">Edit</button><button class="delete-btn text-red-600">Hapus</button></td>
+                </tr>`).join('');
+            renderDashboard();
+        };
+        document.getElementById('search-promos').addEventListener('input', renderPromos);
+        document.getElementById('add-promo-btn').addEventListener('click', () => { document.getElementById('promo-form').reset(); document.getElementById('promo-modal').querySelector('.modal-title').textContent = 'Tambah Promo'; showModal('promo-modal'); });
+        handleFormSubmit('promo-form', 'promos', renderPromos, { title: '#promo-title', text: '#promo-text', price: '#promo-price', image: '#promo-image' });
+        setupCrudButtons('promos-table-body', 'promos', renderPromos, 'promo-modal', { title: '#promo-title', text: '#promo-text', price: '#promo-price', image: '#promo-image' });
+
+        // Users
+        const usersTableBody = document.getElementById('users-table-body');
+        const renderUsers = () => {
+            usersTableBody.innerHTML = db.users.map(user => `
+                <tr data-id="${user.id}">
+                    <td class="px-5 py-5 border-b bg-white text-sm flex items-center"><img class="w-10 h-10 rounded-full mr-3" src="${user.avatar}" alt="Profil"><p>${user.name}</p></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm">${user.email}</td>
+                    <td class="px-5 py-5 border-b bg-white text-sm">${user.role}</td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><button class="edit-btn text-blue-600 mr-2">Edit</button><button class="delete-btn text-red-600">Hapus</button></td>
+                </tr>`).join('');
+            renderDashboard();
+        };
+        document.getElementById('add-user-btn').addEventListener('click', () => { document.getElementById('user-form').reset(); document.getElementById('user-modal').querySelector('.modal-title').textContent = 'Tambah Pengguna'; showModal('user-modal'); });
+        handleFormSubmit('user-form', 'users', renderUsers, { name: '#user-name', email: '#user-email', role: '#user-role', avatar: 'https://via.placeholder.com/40/8b5cf6/FFFFFF?text=N' });
+        setupCrudButtons('users-table-body', 'users', renderUsers, 'user-modal', { name: '#user-name', email: '#user-email', role: '#user-role' });
+
+        // Rooms
+        const roomsTableBody = document.getElementById('rooms-table-body');
+        const getStatusBadge = (status) => ({'Tersedia':'text-green-600','Tidak Tersedia':'text-red-600','Dalam Perbaikan':'text-yellow-600'}[status]||'text-gray-600');
+        const renderRooms = () => {
+            const searchTerm = document.getElementById('search-rooms').value.toLowerCase();
+            const category = document.getElementById('filter-category').value;
+            const status = document.getElementById('filter-status').value;
+            const filtered = db.rooms.filter(r => r.name.toLowerCase().includes(searchTerm) && (!category || r.category === category) && (!status || r.status === status));
+            roomsTableBody.innerHTML = filtered.map(room => `
+                <tr data-id="${room.id}">
+                    <td class="px-5 py-5 border-b bg-white text-sm"><img src="${room.images[0]}" class="w-24 h-24 object-cover rounded"></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><div class="font-bold">${room.name}</div><p class="text-xs">${room.description}</p></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm">${room.category}</td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><ul class="list-disc list-inside text-xs">${room.equipment.map(e=>`<li>${e}</li>`).join('')}</ul></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><p>${room.price}</p><p class="text-xs">Kapasitas: ${room.capacity}</p></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><p>${room.location}</p><p class="font-bold text-xs ${getStatusBadge(room.status)}">${room.status}</p></td>
+                    <td class="px-5 py-5 border-b bg-white text-sm"><button class="edit-btn text-blue-600 mr-2">Edit</button><button class="delete-btn text-red-600 mr-2">Hapus</button><button class="view-calendar-btn text-green-600 mt-1 block" data-id="${room.id}">Kalender</button></td>
+                </tr>`).join('');
+            renderDashboard();
+        };
+        ['search-rooms', 'filter-category', 'filter-status'].forEach(id => document.getElementById(id).addEventListener('input', renderRooms));
+        document.getElementById('add-room-btn').addEventListener('click', () => { document.getElementById('room-form').reset(); document.getElementById('room-modal').querySelector('.modal-title').textContent = 'Tambah Ruangan'; showModal('room-modal'); });
+        document.getElementById('room-form').addEventListener('submit', (e) => { e.preventDefault(); const id=e.target['room-id'].value; const data={id:id?parseInt(id):Date.now(), name:e.target['room-name'].value, category:e.target['room-category'].value, description:e.target['room-description'].value, equipment:e.target['room-equipment'].value.split(',').map(s=>s.trim()), price:e.target['room-price'].value, capacity:e.target['room-capacity'].value, location:e.target['room-location'].value, status:e.target['room-status'].value, images:['https://via.placeholder.com/100/CCCCCC/FFFFFF?text=New'] }; if(id){ db.rooms = db.rooms.map(r=>r.id==id?{...r,...data}:r); }else{ data.bookedDates=[]; db.rooms.push(data); } renderRooms(); hideModal('room-modal'); });
+        setupCrudButtons('rooms-table-body', 'rooms', renderRooms, 'room-modal', { name: '#room-name', category: '#room-category', description: '#room-description', price: '#room-price', capacity: '#room-capacity', location: '#room-location', status: '#room-status' }, (form, item) => { form.querySelector('#room-equipment').value = item.equipment.join(', '); });
+
+        // Calendar
+        let calDate = new Date(); let calRoomId = null;
+        document.getElementById('rooms-table-body').addEventListener('click', (e) => { if (e.target.matches('.view-calendar-btn')) { calRoomId = e.target.dataset.id; calDate=new Date(); renderCalendar(); showModal('booking-calendar-modal'); } });
+        const renderCalendar = () => { const room=db.rooms.find(r=>r.id==calRoomId); if(!room)return; const year=calDate.getFullYear(), month=calDate.getMonth(); document.getElementById('month-year-display').textContent = new Intl.DateTimeFormat('id-ID',{year:'numeric',month:'long'}).format(calDate); const firstDay=new Date(year,month,1).getDay(), daysInMonth=new Date(year,month+1,0).getDate(), today=new Date(); let daysHtml = Array(firstDay).fill('<div></div>').join(''); for(let day=1;day<=daysInMonth;day++){ let classes='calendar-day '; classes+=room.bookedDates.includes(day)?'booked':'available'; if(year===today.getFullYear()&&month===today.getMonth()&&day===today.getDate())classes+=' today'; daysHtml+=`<div class="${classes}" data-day="${day}">${day}</div>`; } document.getElementById('calendar-grid-body').innerHTML = daysHtml; };
+        document.getElementById('prev-month-btn').addEventListener('click', () => { calDate.setMonth(calDate.getMonth() - 1); renderCalendar(); });
+        document.getElementById('next-month-btn').addEventListener('click', () => { calDate.setMonth(calDate.getMonth() + 1); renderCalendar(); });
+        document.getElementById('calendar-grid-body').addEventListener('click', (e) => { if(e.target.matches('.calendar-day[data-day]')) { const day=parseInt(e.target.dataset.day), room=db.rooms.find(r=>r.id==calRoomId), dateIdx=room.bookedDates.indexOf(day); if(dateIdx>-1)room.bookedDates.splice(dateIdx,1); else room.bookedDates.push(day); renderCalendar(); } });
+
+        // --- INITIAL PAGE LOAD ---
+        renderUsers();
+        renderEvents();
+        renderNews();
+        renderPartners();
+        renderPromos();
+        renderRooms();
+        
+        document.querySelector('.menu-item[href="#dashboard"]').click();
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Museum Listrik PLN</title>
+    <link rel="icon" href="assets/mleb_foto/MLEB-logo.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap');
+
+        :root {
+            --primary-color: #004d99;
+            /* Biru Tua */
+            --secondary-color: #ff9800;
+            /* Oranye */
+            --background-color: #f5f7fa;
+            /* Abu-abu terang */
+            --card-background: #ffffff;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Helvetica', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .hero {
+            background: url('https://images.unsplash.com/photo-1542314831-068cd1dbfe26?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center center/cover;
+            height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            position: relative;
+            background-attachment: fixed;
+            /* Efek Parallax */
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: text-pop-up-top 0.8s cubic-bezier(0.250, 0.460, 0.450, 0.940) both;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            font-weight: 300;
+            margin-top: 10px;
+            animation: text-pop-up-top 0.8s cubic-bezier(0.250, 0.460, 0.450, 0.940) 0.5s both;
+        }
+
+        .booking-card {
+            background: var(--card-background);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin: -60px auto 40px;
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 900px;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-search {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-search:hover {
+            background-color: #e68900;
+            transform: translateY(-2px);
+        }
+
+        .room-card {
+            background: var(--card-background);
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .room-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-book {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-book:hover {
+            background-color: #003366;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 200;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            animation: fadeInModal 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 80%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+            text-decoration: none;
+        }
+
+        /* CSS Navbar */
+        #navbar-toggler .line {
+            width: 25px;
+            height: 3px;
+            background-color: white;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        #navbar-toggler.active .line-1 {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        #navbar-toggler.active .line-2 {
+            opacity: 0;
+        }
+
+        #navbar-toggler.active .line-3 {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        #mobile-nav-menu {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(100%);
+        }
+
+        #mobile-nav-menu.show {
+            transform: translateX(0);
+        }
+
+        #mobile-nav-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .hover-effect:hover {
+            color: #d1d5db;
+            /* A light gray for a subtle hover effect */
+        }
+
+        /* Hide scrollbar for the carousel */
+        .carousel-container {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .carousel-container::-webkit-scrollbar {
+            display: none;
+            /* Chrome, Safari and Opera */
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            background: #068696;
+            padding-left: 30px;
+            padding-right: 30px;
+            box-sizing: border-box;
+        }
+
+        .carousel-wrapper::before,
+        .carousel-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 100px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .carousel-wrapper::before {
+            left: 0;
+        }
+
+        .carousel-wrapper::after {
+            right: 0;
+        }
+
+        .indicator-dot.active {
+            width: 2rem;
+            background-color: white;
+        }
+
+        .hero-carousel-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 1;
+        }
+
+        .hero-carousel-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: transparent;
+            z-index: 3;
+        }
+
+        .hero-content-wrapper {
+            position: relative;
+            z-index: 4;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* CSS untuk flip effect */
+        .flip-card {
+            perspective: 1000px;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s ease;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+            backface-visibility: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .flip-card-front {
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .flip-card-back {
+            background: linear-gradient(to right, #00afc1, #0d5c66);
+            color: #fff;
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .flip-card {
+                max-width: 100%;
+                height: 300px;
+            }
+        }
+
+        @media (min-width: 641px) {
+            .flip-card {
+                max-width: 320px;
+                height: 400px;
+            }
+        }
+
+        /* CSS Kustom untuk Animasi Scrolling news */
+        @keyframes scroll-left {
+            0% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .animate-scroll {
+            animation: scroll-left var(--scroll-speed, 60s) linear infinite;
+        }
+
+        .scroll-track:hover .animate-scroll {
+            animation-play-state: paused;
+        }
+
+        .card-events-img img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 0.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .item {
+                min-width: 250px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .item {
+                min-width: 300px;
+            }
+        }
+
+        .util-btn-group {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .util-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 9999px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+            cursor: pointer;
+            background-color: #0D5C66;
+        }
+
+        .util-btn:hover {
+            transform: scale(1.1);
+        }
+
+        #whatsapp-btn {
+            background: #25D366;
+        }
+
+        #instagram-btn {
+            background: #E4405F;
+        }
+
+        #youtube-btn {
+            background: #FF0000;
+        }
+
+        #facebook-btn {
+            background: #1877F2;
+        }
+
+        #email-btn {
+            background: #EA4335;
+        }
+
+        #main-util-btn {
+            background: #E53E3E;
+        }
+
+        #main-util-btn:hover {
+            background: #C53030;
+        }
+
+        .util-btn.hidden {
+            opacity: 0;
+            transform: translateY(20px) scale(0.8);
+            pointer-events: none;
+        }
+
+        .util-btn-group-show #whatsapp-btn {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition-delay: 0s;
+        }
+
+        .util-btn-group-show #instagram-btn {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition-delay: 0.05s;
+        }
+
+        .util-btn-group-show #youtube-btn {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition-delay: 0.1s;
+        }
+
+        .util-btn-group-show #facebook-btn {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition-delay: 0.15s;
+        }
+
+        .util-btn-group-show #email-btn {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            transition-delay: 0.2s;
+        }
+
+        #review-slider-track {
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lightbox-content {
+            margin: auto;
+            display: block;
+            max-width: 80%;
+            max-height: 80%;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+
+        .stars-input>i:hover~i {
+            color: #d1d5db;
+        }
+
+        .stars-input>i:hover {
+            color: #f59e0b;
+        }
+
+        .stars-input>i.selected,
+        .stars-input>i.selected~i {
+            color: #d1d5db;
+        }
+
+        .stars-input>i.selected {
+            color: #f59e0b;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .payment-accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+
+        .payment-accordion-header.active+.payment-accordion-content {
+            max-height: 600px;
+        }
+
+        .payment-option input:checked+label {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 2px #2563eb;
+        }
+
+        #payment-page {
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .payment-details-container {
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(to right, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 font-sans">
+    <div class="bg-[#035B71] text-white py-2 shadow-md">
+        <div class="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-globe text-white"></i>
+                <small class="text-white">museumlistrikpln.com | 0821 1236 7305</small>
+            </div>
+            <div class="flex gap-4">
+                <a href="mailto:museumlistrikpln@gmail.com" class="text-white text-lg hover-effect" aria-label="Email Museum Listrik"><i class="fas fa-envelope"></i></a>
+                <a href="https://wa.me/082112367305" target="_blank" class="text-white text-lg hover-effect" aria-label="WhatsApp Museum Listrik"><i class="fab fa-whatsapp"></i></a>
+                <a href="tel:082112367305" class="text-white text-lg hover-effect" aria-label="Telepon Museum Listrik"><i class="fas fa-phone"></i></a>
+                <a href="https://www.instagram.com/museumlistrik.tmii/" target="_blank" class="text-white text-lg hover-effect" aria-label="Instagram Museum Listrik"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@plnmuseumlistrik" target="_blank" class="text-white text-lg hover-effect" aria-label="TikTok Museum Listrik"><i class="fab fa-tiktok"></i></a>
+                <a href="https://www.youtube.com/@museumlistrikpln" target="_blank" class="text-white text-lg hover-effect" aria-label="YouTube Museum Listrik"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sticky top-0 z-50 shadow-lg" style="background: linear-gradient(to right, #00AFC1, #0D5C66);">
+        <div class="container mx-auto px-4 py-2 flex items-center justify-between">
+            <a href="/companyprofile.html" class="flex items-center gap-2 text-white font-bold text-xl">
+                <img src="/mleb_foto/icon robot1.png    " alt="Logo Museum Listrik dan Energi Baru Terbarukan" class="w-24 h-auto">
+            </a>
+
+            <button class="md:hidden p-2 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white" id="navbar-toggler" aria-controls="mobile-nav-menu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="line line-1 block w-6 h-1 bg-white my-1 transition-transform duration-300"></span>
+                <span class="line line-2 block w-6 h-1 bg-white my-1 transition-opacity duration-300"></span>
+                <span class="line line-3 block w-6 h-1 bg-white my-1 transition-transform duration-300"></span>
+            </button>
+
+            <div class="hidden md:flex flex-1 items-center justify-between ml-8">
+                <ul class="flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
+                    <li class="relative group">
+                        <a href="#" class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">Beranda</a>
+                        <ul class="absolute bg-white text-gray-900 rounded-md shadow-lg py-2 mt-1 z-10 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform scale-95 group-hover:scale-100 origin-top-left">
+                            <li><a href="/index.html" class="block py-2 px-4 hover:bg-gray-200 transition duration-200">HOME</a></li>
+                            <li><a href="/companyprofile.html" class="block py-2 px-4 hover:bg-gray-200 transition duration-200">Tentang Kami</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#news" class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">News</a></li>
+                    <li><a href="#events" class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">Event</a></li>
+                    <li><a href="/catalog.html" class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">Katalog</a></li>
+                     <li><a href="/alat_peraga.html" class="block py-2 px-3 text-white font-medium hover:text-yellow-300 transition duration-500">Alat Peraga</a></li>
+                </ul>
+
+                <div class="flex items-center gap-4 md:gap-6">
+                    <form class="flex w-full md:w-auto" role="search">
+                        <input class="search-input py-2 px-4 rounded-full mr-2 outline-none focus:ring-2 focus:ring-white focus:border-transparent w-full md:w-48" type="search" placeholder="Cari..." aria-label="Search">
+                        <button class="bg-white text-[#0D5C66] px-4 py-2 rounded-full font-semibold hover:bg-gray-200 transition duration-200 flex-shrink-0" type="submit">Cari</button>
+                    </form>
+                    <div class="relative group">
+                        <button class="flex items-center gap-2 text-white font-medium px-3 py-2 rounded-md hover:bg-white/10 transition duration-200" type="button" aria-expanded="false" aria-haspopup="true">
+                            <i class="fas fa-user-circle text-xl"></i> Profil
+                        </button>
+                        <ul class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform scale-95 group-hover:scale-100 origin-top-right">
+                            <li><a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/dashboardUser.html">Dashboard</a></li>
+                            <li><a class="block px-4 py-2 text-gray-800 hover:bg-gray-100" href="/login.html">Login</a></li>
+                            <li>
+                                <hr class="border-t border-gray-200 my-1">
+                            </li>
+                            <li><a class="block px-4 py-2 text-red-600 hover:bg-gray-100" href="#">Keluar</a></li>
+                        </ul>
+                    </div>
+                    <a href="https://web.pln.co.id/" target="_blank" class="flex items-center gap-2 text-white font-medium px-3 py-2 rounded-md hover:bg-white/10 transition duration-200">
+                        <img src="/mleb_foto/logo-pln-removebg-preview.png" alt="Logo PLN" class="w-20 h-auto">
+                    </a>
+                </div>
+            </div>
+    </nav>
+
+    <div id="mobile-nav-menu" class="fixed top-0 right-0 w-3/4 h-full bg-white shadow-lg z-40 transform translate-x-full transition-transform duration-300 ease-in-out md:hidden">
+        <div class="p-6 flex flex-col items-start gap-4">
+            <button id="close-menu-btn" class="text-gray-600 text-3xl self-end" aria-label="Tutup menu navigasi">×</button>
+            <ul class="flex flex-col gap-4 w-full text-lg font-semibold">
+                <li><a href="#beranda" class="block py-2 text-gray-800 hover:text-blue-500">Beranda</a></li>
+                <li><a href="#room-results" class="block py-2 text-gray-800 hover:text-blue-500">Kamar</a></li>
+                <li><a href="#catalog" class="block py-2 text-gray-800 hover:text-blue-500">Katalog</a></li>
+                <li><a href="#kontak" class="block py-2 text-gray-800 hover:text-blue-500">Kontak</a></li>
+            </ul>
+        </div>
+    </div>
+    <div id="mobile-nav-overlay" class="hidden fixed top-0 left-0 w-full h-full bg-black/50 z-30 transition-opacity duration-300 opacity-0">
+    </div>
+
+    <section id="beranda" class="hero relative w-full h-[600px] overflow-hidden">
+        <div id="hero-carousel-container" class="absolute inset-0">
+        </div>
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content-wrapper max-w-5xl mx-auto px-4 text-white">
+            <div class="text-center p-6 bg-black bg-opacity-30 rounded-lg">
+                <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight"></h1>
+                <p id="hero-subtitle" class="text-lg sm:text-xl mb-8 max-w-3xl mx-auto opacity-90"></p>
+                <a href="#features" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105 shadow-lg">Jelajahi
+                    Sekarang</a>
+            </div>
+        </div>
+
+        <button id="hero-prev-btn" aria-label="Previous slide" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/30 text-white p-3 rounded-full hover:bg-white/50 transition duration-300 z-10 text-xl md:text-2xl">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="hero-next-btn" aria-label="Next slide" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/30 text-white p-3 rounded-full hover:bg-white/50 transition duration-300 z-10 text-xl md:text-2xl">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div id="hero-indicators" class="absolute bottom-6 left-0 right-0 flex justify-center items-center space-x-3 z-10">
+        </div>
+    </section>
+
+    <main class="w-full max-w-4xl mx-auto px-4 py-8">
+        <section class="booking-card bg-white/90 backdrop-blur-sm p-6 sm:p-8 md:p-10 rounded-3xl shadow-2xl border border-gray-200">
+            <div class="flex justify-center mb-8 border-b border-gray-200">
+                <button data-tab="ruangan" class="tab-button active text-lg font-semibold py-3 px-8 rounded-t-lg transition-all duration-300">
+                    <i class="fas fa-bed mr-2"></i> Fasilitas/atraksi
+                </button>
+                <button data-tab="tiket" class="tab-button text-lg font-semibold py-3 px-8 text-gray-600 rounded-t-lg transition-all duration-300">
+                    <i class="fas fa-ticket-alt mr-2"></i> Pesan Tiket
+                </button>
+            </div>
+
+            <div id="tab-content">
+                <div id="ruangan" class="tab-panel">
+                    <h2 class="text-3xl font-extrabold text-gray-800 mb-6 text-center">Cari Ruangan atau Kamar Hotel</h2>
+                    <form id="search-form-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="relative"><label for="checkin-1" class="block font-semibold mb-2 text-gray-700">Tanggal Check-in</label><i class="fas fa-calendar-alt absolute left-4 top-12 text-gray-400"></i><input type="datetime-local" id="checkin-1" class="w-full pl-12 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 transition-all" required></div>
+                            <div class="relative"><label for="checkout-1" class="block font-semibold mb-2 text-gray-700">Tanggal Check-out</label><i class="fas fa-calendar-alt absolute left-4 top-12 text-gray-400"></i><input type="datetime-local" id="checkout-1" class="w-full pl-12 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 transition-all" required></div>
+                            <div class="relative"><label for="guests-1" class="block font-semibold mb-2 text-gray-700">Jumlah Tamu</label><i class="fas fa-users absolute left-4 top-12 text-gray-400"></i><input type="number" id="guests-1" min="1" value="1" class="w-full pl-12 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 transition-all" required></div>
+                            <div class="relative"><label for="ticket-type-1" class="block font-semibold mb-2 text-gray-700">Jenis Akomodasi</label><i class="fas fa-building absolute left-4 top-12 text-gray-400"></i><select id="ticket-type-1" class="w-full pl-12 p-3 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-blue-500 transition-all">
+                                    <option value="all">Semua Tipe</option>
+                                    <option value="Hotel">Hotel</option>
+                                    <option value="Ruangan">Ruangan</option>
+                                </select></div>
+                        </div>
+                        <button type="submit" class="w-full py-4 mt-8 rounded-full font-semibold text-xl flex items-center justify-center gap-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"><i class="fas fa-search"></i> Cari Sekarang</button>
+                    </form>
+                </div>
+
+                <div id="tiket" class="tab-panel hidden">
+                    <h2 class="text-3xl font-extrabold text-gray-800 mb-6 text-center">Pesan Tiket atau Program Acara</h2>
+                    <form id="search-form-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="relative"><label for="checkin-2" class="block font-semibold mb-2 text-gray-700">Tanggal Mulai</label><i class="fas fa-calendar-alt absolute left-4 top-12 text-gray-400"></i><input type="datetime-local" id="checkin-2" class="w-full pl-12 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 transition-all" required></div>
+                            <div class="relative"><label for="checkout-2" class="block font-semibold mb-2 text-gray-700">Tanggal Selesai</label><i class="fas fa-calendar-alt absolute left-4 top-12 text-gray-400"></i><input type="datetime-local" id="checkout-2" class="w-full pl-12 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 transition-all" required></div>
+                            <div class="relative"><label for="guests-2" class="block font-semibold mb-2 text-gray-700">Jumlah Peserta</label><i class="fas fa-users absolute left-4 top-12 text-gray-400"></i><input type="number" id="guests-2" min="1" value="1" class="w-full pl-12 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 transition-all" required></div>
+                            <div class="relative"><label for="ticket-type-2" class="block font-semibold mb-2 text-gray-700">Tipe Pemesanan</label><i class="fas fa-tag absolute left-4 top-12 text-gray-400"></i><select id="ticket-type-2" class="w-full pl-12 p-3 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-purple-500 transition-all">
+                                    <option value="all">Semua Tipe</option>
+                                    <option value="Tiket">Tiket</option>
+                                    <option value="Program">Program</option>
+                                </select></div>
+                        </div>
+                        <button type="submit" class="w-full py-4 mt-8 rounded-full font-semibold text-xl flex items-center justify-center gap-3 bg-gradient-to-r from-purple-500 to-indigo-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"><i class="fas fa-search"></i> Cari Sekarang</button>
+                    </form>
+                </div>
+            </div>
+
+        </section>
+
+        <div id="results-section" class="hidden mt-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Hasil Pencarian</h2>
+            <div id="results-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 p-10"></div>
+        </div>
+    </main>
+
+    <div id="payment-page" class="fixed inset-0 bg-gray-100 z-[999] hidden overflow-y-auto opacity-0"></div>
+
+    <div id="status-modal" class="fixed inset-0 bg-black bg-opacity-50 z-[1000] flex items-center justify-center hidden">
+        <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-sm w-full text-center relative transform scale-95 opacity-0 transition-all">
+            <div id="status-icon" class="flex justify-center mb-4"></div>
+            <h3 id="status-title" class="text-2xl font-bold mb-2"></h3>
+            <p id="status-message" class="text-gray-600 mb-6"></p>
+            <button id="status-close-btn" class="w-full py-3 font-semibold rounded-full"></button>
+        </div>
+    </div>
+
+    <section id="partners" class="py-10 text-white" style="background: white">
+        <div class="container mx-auto px-6 text-center mb-12">
+            <div class="animate__animated animate__fadeInUp">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-20">
+
+                    <div>
+                        <div class="text-center mb-10">
+                            <h2 class="text-4xl font-extrabold text-purple-500 flex justify-center items-center gap-2">
+                                <h2 class="text-4xl font-bold text-indigo-700 mb-4">MLEB Partners</h2>
+                                <p class="text-gray-600">Kami Berkolaborasi Dengan Institusi Terpercaya</p>
+                                <hr class="border-t-2 border-black w-100 mx-auto mt-4">
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+
+                            <div class="bg-transparent p-100 w-100 rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/TMII.png" alt="TMII" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/dinas-pendidikan.png" alt="Dinas Pendidikan" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/JTA.png" alt="JTA" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/jumpstart-logo.png" alt="Jumpstart" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/igtki.png" alt="IGTKI" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/paramita-jaya.png" alt="Paramita Jaya" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/PUTRI.png" alt="Putri" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/HC.png" alt="HC" class="h-14 p-25 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_partner/aice.png" alt="Aice" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-center mb-10">
+                            <h2 class="text-4xl font-extrabold text-purple-500 flex justify-center items-center gap-2">
+                                <h2 class="text-4xl font-bold text-indigo-700 mb-4">MLEB Certification</h2>
+                                <p class="text-gray-600">Pengakuan Resmi Atas Standar dan Kualitas Kami</p>
+                                <hr class="border-t-2 border-black w-100 mx-auto mt-4">
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5 ">
+                                <img src="/foto_certificat/14001-2005.png" alt="ISO 14001:2005" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/9004.png" alt="ISO 9004" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/logo-smk3.png" alt="SMK3" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/pmi.png" alt="PMI" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/konsultan-iso-37001.png" alt="ISO 37001" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/Konsultan-ISO-37001-2016-Sistem-Manajemen-Anti-Penyuapan.png" alt="ISO 37001:2016" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/museum-awards.png" alt="Museum Awards" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/ISO-14001-Tahun-2015.png" alt="ISO 14001:2015" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/ISO-9001-2015.png" alt="ISO 9001:2015" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/CHSE.png" alt="CHSE" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                            <div class="bg-transparent rounded-lg shadow-md p-2 max-w-[140px] hover:shadow-xl transition duration-300 hover:shadow-indigo-500/70 hover:ring-2 hover:ring-indigo-300 hover:scale-105 hover:-translate-y-5">
+                                <img src="/foto_certificat/dirjen-k3.png" alt="Dirjen K3" class="h-12 mx-auto object-contain transition duration-300">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </section>
+
+    <section id="catalog" class="py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl lg:text-5xl font-extrabold flex justify-center items-center gap-4 text-black">
+                <i class="fas fa-bolt text-yellow-300"></i>
+                <span>PROMO SPESIAL</span>
+            </h2>
+            <p class="mt-4 text-lg max-w-3xl mx-auto text-black opacity-90">
+                Jelajahi berbagai Penawaran dan Pengalaman Menarik dari Kami di Museum Listrik dan Energi Baru Terbarukan
+            </p>
+        </div>
+
+        <div class="carousel-wrapper mt-12 relative">
+            <div id="catalog-carousel" class="carousel-container flex overflow-x-auto scroll-smooth snap-x snap-mandatory gap-6 px-4 py-4">
+            </div>
+
+            <button id="prevCatalogBtn" aria-label="Previous catalog item" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/50 text-gray-800 p-3 rounded-full shadow-lg hover:bg-white/70 backdrop-blur-sm transition duration-300 z-10 disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button id="nextCatalogBtn" aria-label="Next catalog item" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/50 text-gray-800 p-3 rounded-full shadow-lg hover:bg-white/70 backdrop-blur-sm transition duration-300 z-10 disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        <div id="catalog-indicators" class="flex justify-center items-center mt-8 space-x-2">
+        </div>
+    </section>
+
+    <div id="preview-modal" class="fixed inset-0 bg-black bg-opacity-75 z-[60] flex items-center justify-center hidden p-4">
+        <div class="modal-container bg-transparent rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col opacity-0 scale-95">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 id="preview-title" class="text-2xl font-bold text-gray-800"></h3>
+                <button id="preview-close-btn" class="text-gray-500 hover:text-gray-800 text-3xl">×</button>
+            </div>
+            <div class="flex-grow overflow-y-auto">
+                <img id="preview-image" src="" alt="Gambar Pratinjau" class="w-full h-80 object-cover">
+                <div class="p-6">
+                    <p id="preview-description" class="text-gray-700 leading-relaxed"></p>
+                    <div class="mt-6 pt-4 border-t grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-500">Harga</p>
+                            <p id="preview-price" class="text-lg font-bold text-blue-600"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-gray-500">Kapasitas</p>
+                            <p id="preview-capacity" class="text-lg font-bold text-gray-800"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="events" class="py-20 bg-gray-100">
+        <div class="container mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-indigo-700 mb-4">Event Terbaru</h2>
+                <p class="text-gray-600">Jelajahi berbagai event menarik yang kami selenggarakan</p>
+                <hr class="border-t-2 border-indigo-300 w-100 mx-auto mt-4">
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4">
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/Event 1.jpg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/Event 2.jpg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/event 3.jpg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/Event 4.jpg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/Belajar Seru.jpeg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/Pekan Lebaran.jpg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/Pekan Liburan Sekolah.jpg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card w-72 h-[420px]">
+                    <div class="flip-card-inner relative w-full h-full transition-transform duration-700 ease-in-out transform hover:rotate-y-180">
+                        <div class="flip-card-front absolute w-full h-full backface-hidden bg-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <img src="/event_mleb/Science Zone.jpg" alt="Event" class="w-full h-auto rounded-lg mb-4">
+                            <h3 class="text-lg font-bold mb-2">Pameran Energi</h3>
+                            <p class="text-sm text-gray-600">Temukan teknologi terbaru dan interaktif seputar kelistrikan</p>
+                        </div>
+                        <div class="flip-card-back absolute w-full h-full backface-hidden bg-indigo-600 text-white p-6 rounded-xl flex flex-col justify-center items-center text-center rotate-y-180">
+                            <h3 class="text-lg font-bold mb-2">Ayo Daftar Sekarang</h3>
+                            <p class="text-sm">Event edukatif dan menarik untuk semua kalangan — jangan lewatkan!</p>
+                            <a href="#register" class="mt-4 bg-white text-indigo-600 px-4 py-2 rounded-full font-semibold hover:bg-yellow-300 transition">Daftar</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="news" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl text-center font-bold text-indigo-700 mb-4">Info MLEB</h2>
+            <p class="text-center text-gray-600 mb-8">Jelajahi berbagai informasi menarik seputar MLEB</p>
+            <hr class="border-t-2 border-indigo-300 w-100 mx-auto mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                <a href="#" class="relative block rounded-lg overflow-hidden md:col-span-2 shadow-lg group">
+                    <img src="/hero_img/Museum 5.jpg" alt="Lomba Panjat Pinang" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-6 text-white">
+                        <h3 class="text-xl md:text-3xl font-bold mb-2">Lomba Panjat Pinang Terbanyak di Jakarta Memeriahkan HUT RI 17 Agustus 2025</h3>
+                        <span class="text-sm border-b-2 border-white pb-1">Lebih lanjut ></span>
+                    </div>
+                </a>
+
+                <div class="flex flex-col gap-6">
+                    <a href="#" class="relative flex gap-4 p-4 bg-white rounded-lg shadow-md group">
+                        <img src="/hero_img/mleb depan.png" alt="Rekomendasi Acara" class="w-24 h-24 object-cover rounded-md flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                        <div class="flex-1">
+                            <span class="text-xs text-blue-500 font-semibold mb-1 block">MLEB</span>
+                            <p class="font-bold text-gray-800 mb-1">Rekomendasi Tempat Acara Kemerdekaan 17 Agustus di Jakarta</p>
+                            <span class="text-sm text-gray-600 border-b-2 border-gray-600 pb-1">Lebih lanjut ></span>
+                        </div>
+                    </a>
+
+                    <a href="#" class="relative flex gap-4 p-4 bg-white rounded-lg shadow-md group">
+                        <img src="/hero_img/teater-5d.jpg" alt="Liburan ke Ancol" class="w-24 h-24 object-cover rounded-md flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                        <div class="flex-1">
+                            <span class="text-xs text-blue-500 font-semibold mb-1 block">MLEB</span>
+                            <p class="font-bold text-gray-800 mb-1">Worth It Gak Sih Liburan ke MLEB? Ini Jawabannya!</p>
+                            <span class="text-sm text-gray-600 border-b-2 border-gray-600 pb-1">Lebih lanjut ></span>
+                        </div>
+                    </a>
+
+                    <a href="#" class="relative flex gap-4 p-4 bg-white rounded-lg shadow-md group">
+                        <img src="/hero_img/mlebtulisan.jpg" alt="Liburan ke Ancol" class="w-24 h-24 object-cover rounded-md flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                        <div class="flex-1">
+                            <span class="text-xs text-blue-500 font-semibold mb-1 block">MLEB</span>
+                            <p class="font-bold text-gray-800 mb-1">Worth It Gak Sih Liburan ke MLEB? Ini Jawabannya!</p>
+                            <span class="text-sm text-gray-600 border-b-2 border-gray-600 pb-1">Lebih lanjut ></span>
+                        </div>
+                    </a>
+
+                    <a href="/berita.html" class="mt-4 text-blue-600 font-semibold text-right">
+                        Lihat Semua Artikel >
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="p-8">
+        <div class="product-reviews-container max-w-6xl mx-auto bg-white rounded-2xl shadow-xl p-8 md:p-12">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-indigo-700 mb-4 tracking-tight">Ulasan MLEB</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Jelajahi berbagai ulasan menarik dan pengalaman nyata dari para pengunjung setia kami.</p>
+                <hr class="border-t-2 border-indigo-200 w-24 mx-auto mt-6">
+            </div>
+
+            <main class="product-reviews" id="review-component">
+                <header class="review-header flex flex-col md:flex-row justify-between items-center mb-8 pb-8 border-b border-gray-200">
+                    <div class="flex items-center gap-4 mb-4 md:mb-0">
+                        <div class="text-5xl font-bold text-gray-800">4.9</div>
+                        <div>
+                            <div class="flex text-yellow-400">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                            <p class="text-gray-500 mt-1">Berdasarkan <span id="review-count">1,289</span> ulasan</p>
+                        </div>
+                    </div>
+                    <button id="open-review-modal-btn" class="bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105">
+                        <i class="fa-solid fa-pen-to-square mr-2"></i> Tulis Ulasan
+                    </button>
+                </header>
+
+                <div class="review-carousel-container relative" id="review-carousel">
+                    <div class="review-carousel-wrapper overflow-hidden">
+                        <div class="flex" id="review-slider-track">
+                        </div>
+                    </div>
+                    <button id="prev-review-btn" class="carousel-nav-btn absolute top-1/2 -translate-y-1/2 -left-4 md:-left-6 w-12 h-12 bg-white text-indigo-600 rounded-full shadow-lg flex items-center justify-center hover:bg-indigo-100 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Ulasan Sebelumnya"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button id="next-review-btn" class="carousel-nav-btn absolute top-1/2 -translate-y-1/2 -right-4 md:-right-6 w-12 h-12 bg-white text-indigo-600 rounded-full shadow-lg flex items-center justify-center hover:bg-indigo-100 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Ulasan Berikutnya"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+
+                <div class="carousel-indicators flex justify-center gap-2 mt-8" id="carousel-indicators"></div>
+
+                <hr class="divider border-t border-gray-200 my-10">
+
+                <footer class="reviews-footer text-center">
+                    <a href="/ulasan.html" class="text-indigo-600 font-semibold hover:text-indigo-800 hover:underline transition-colors">
+                        Lihat Semua Ulasan <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </a>
+                </footer>
+            </main>
+        </div>
+
+        <div id="lightbox" class="lightbox">
+            <span class="lightbox-close" id="lightbox-close">×</span>
+            <img class="lightbox-content" id="lightbox-img">
+        </div>
+
+        <div id="review-modal" class="modal fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-lg transform transition-all -translate-y-10 opacity-0" id="modal-panel">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">Tulis Ulasan Anda</h3>
+                    <button id="close-modal-btn" class="text-gray-400 hover:text-gray-600 text-2xl">×</button>
+                </div>
+                <form id="review-form">
+                    <div class="mb-5">
+                        <label for="reviewer-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Anda</label>
+                        <input type="text" id="reviewer-name" name="reviewer-name" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Rating Anda</label>
+                        <div class="stars-input flex text-3xl text-gray-300 cursor-pointer" data-rating="0">
+                            <i class="fa-solid fa-star" data-value="1"></i>
+                            <i class="fa-solid fa-star" data-value="2"></i>
+                            <i class="fa-solid fa-star" data-value="3"></i>
+                            <i class="fa-solid fa-star" data-value="4"></i>
+                            <i class="fa-solid fa-star" data-value="5"></i>
+                        </div>
+                        <input type="hidden" id="reviewer-rating" name="reviewer-rating" value="0" required>
+                    </div>
+                    <div class="mb-5">
+                        <label for="review-text" class="block text-sm font-medium text-gray-700 mb-1">Ulasan Anda</label>
+                        <textarea id="review-text" name="review-text" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" required></textarea>
+                    </div>
+                    <div class="mb-6">
+                        <label for="review-image-upload" class="block text-sm font-medium text-gray-700 mb-1">Unggah Foto (Opsional)</label>
+                        <input type="file" id="review-image-upload" name="review-image-upload" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                        <img id="image-preview" src="" alt="Image Preview" class="mt-4 rounded-md max-h-32 hidden" />
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">Kirim Ulasan</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gradient-to-r from-[#00AFC1] to-[#0D5C66] text-white py-12">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-16 text-center md:text-left">
+            <div class="flex flex-col items-center md:items-start space-y-4">
+                <a href="/" aria-label="Beranda Museum Listrik dan Energi Baru Terbarukan" class="transition-transform duration-300 hover:scale-105">
+                    <img src="/mleb_foto/MLEB-logo.png" alt="Logo Museum Listrik dan Energi Baru Terbarukan" class="w-36 h-auto">
+                </a>
+                <p class="text-sm text-gray-300 leading-relaxed max-w-[250px] md:max-w-full">
+                    Museum Listrik dan Energi Baru Terbarukan menyediakan layanan digital terintegrasi untuk membangun masa depan yang cerdas.
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold mb-4">Kontak Kami</h3>
+                <address class="space-y-3 text-sm not-italic">
+                    <div class="flex items-start md:items-center space-x-2">
+                        <i class="fas fa-map-marker-alt text-yellow-300 mt-1 md:mt-0 flex-shrink-0" title="Alamat Kantor"></i>
+                        <p class="text-gray-300">
+                            Kawasan TMII, Kramat Jati, Pinang Ranti, Kec. Cipayung, Kota Jakarta Timur, Daerah Khusus Ibukota Jakarta 13560
+                        </p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-envelope text-yellow-300 flex-shrink-0" title="Email Kami"></i>
+                        <a href="mailto:info@museumlistrikdanenergi.com" class="text-gray-300 hover:text-yellow-300 transition-colors duration-300">
+                            info@museumlistrikdanenergi.com
+                        </a>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fab fa-whatsapp text-yellow-300 flex-shrink-0" title="Hubungi via WhatsApp"></i>
+                        <a href="https://wa.me/6281234567890" target="_blank" class="text-gray-300 hover:text-yellow-300 transition-colors duration-300">
+                            M-Assist (WhatsApp)
+                        </a>
+                    </div>
+                </address>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold mb-2">Lokasi</h3>
+                <div class="rounded-lg shadow-lg overflow-hidden border border-white/20">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.529202353164!2d106.84074251476906!3d-6.195022295507119!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f43f1b3b2c15%3A0x6789f25a91a9f02!2sMuseum%20Listrik%20dan%20Energi%20Baru!5e0!3m2!1sid!2sid!4v1625078400000!5m2!1sid!2sid" width="100%" height="180" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Lokasi Museum Listrik dan Energi Baru"></iframe>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold">Ikuti Kami</h3>
+                <div class="flex flex-wrap md:flex-col gap-x-6 gap-y-3 text-white">
+                    <a href="#" class="flex items-center space-x-2 hover:text-yellow-300 transition-colors duration-300" aria-label="Ikuti kami di Facebook">
+                        <i class="fab fa-facebook-square text-2xl"></i>
+                        <span class="text-base font-medium">Facebook</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-2 hover:text-yellow-300 transition-colors duration-300" aria-label="Ikuti kami di Instagram">
+                        <i class="fab fa-instagram text-2xl"></i>
+                        <span class="text-base font-medium">Instagram</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-2 hover:text-yellow-300 transition-colors duration-300" aria-label="Ikuti kami di Twitter">
+                        <i class="fab fa-twitter text-2xl"></i>
+                        <span class="text-base font-medium">Twitter</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-2 hover:text-yellow-300 transition-colors duration-300" aria-label="Ikuti kami di YouTube">
+                        <i class="fab fa-youtube text-2xl"></i>
+                        <span class="text-base font-medium">YouTube</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-2 hover:text-yellow-300 transition-colors duration-300" aria-label="Ikuti kami di TikTok">
+                        <i class="fab fa-tiktok text-2xl"></i>
+                        <span class="text-base font-medium">TikTok</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 border-t border-white/30 pt-4 text-center text-sm text-gray-400">
+            © 2025 Museum Listrik dan Energi Baru. Hak cipta Dilindungi.
+        </div>
+    </footer>
+
+    <div class="util-btn-group" id="utilBtnGroup">
+        <a href="mailto:museumlistrikpln@gmail.com" target="_blank" id="email-btn" class="util-btn hidden" aria-label="Hubungi kami melalui Email">
+            <i class="fas fa-envelope text-2xl"></i>
+        </a>
+        <a href="#" target="_blank" id="facebook-btn" class="util-btn hidden" aria-label="Kunjungi Facebook kami">
+            <i class="fab fa-facebook-f text-2xl"></i>
+        </a>
+        <a href="https://www.youtube.com/@MuseumListrikPLN" target="_blank" id="youtube-btn" class="util-btn hidden" aria-label="Kunjungi YouTube kami">
+            <i class="fab fa-youtube text-2xl"></i>
+        </a>
+        <a href="https://instagram.com/museumlistrik" target="_blank" id="instagram-btn" class="util-btn hidden" aria-label="Kunjungi Instagram kami">
+            <i class="fab fa-instagram text-2xl"></i>
+        </a>
+        <a href="https://wa.me/6281234567890?text=Halo,%20saya%20tertarik%20dengan%20informasi%20dari%20website%20Anda." target="_blank" id="whatsapp-btn" class="util-btn hidden" aria-label="Hubungi kami melalui WhatsApp">
+            <i class="fab fa-whatsapp text-2xl"></i>
+        </a>
+
+        <button id="mainUtilBtn" class="util-btn" aria-label="Tombol Utilitas">
+            <i class="fas fa-headset text-2xl"></i>
+        </button>
+    </div>
+
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" aria-label="Tutup modal">×</span>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    const targetTab = button.dataset.tab;
+
+                    tabPanels.forEach(panel => {
+                        if (panel.id === targetTab) {
+                            panel.classList.remove('hidden');
+                        } else {
+                            panel.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        });
+        document.addEventListener('DOMContentLoaded', function() {
+            const resultsSection = document.getElementById('results-section');
+            const resultsContent = document.getElementById('results-content');
+            const paymentPage = document.getElementById('payment-page');
+            const statusModal = document.getElementById('status-modal');
+            let countdownInterval;
+
+            const experiences = [
+                // Hotel mleb
+                { id: 1, name: "Penginapan Listrik", description: "Penginapan Berjumlah 12 kamar dengan kapasistas total 24orang (1 kamar= 2 twin bed).", type: "Hotel", capacity: 24, price: 400000, priceDisplay: "Rp 400.00 / Room", image: "/catalog_img/penginapan/penginapan_listrik/wisma listrik 14.jpg" },
+                { id: 2, name: "Penginapan Energi", description: "Penginapan Energi dengan kapasitas tolatal 54 orang (1 kamar = 6 single bed).", type: "Hotel", capacity: 54, price: 975000, priceDisplay: "Rp 975.000 / Room", image: "/catalog_img/penginapan/penginapan_energi/wisma energi.jpg" },
+                { id: 3, name: "Penginapan Energi (Barak)", description: "Penginapan Berjumlah 1 kamar barak dengan kapasitas total 23 Orang (1 kamar = 23 single bed)", type: "hotel", capacity: 23, price: 2875000, priceDisplay: "Rp 2.875.000 / Room", image: "/catalog_img/penginapan/penginapan_energi_barak/WISMA ENERGI 9 (1).jpg" },
+                { id: 4, name: "Rumah Energi Baru", description: "Penginapan berjumlah 2 kamar dengan kapasitas total 4 orang (1 kamar = 2 singel bed) (1 kamar = 1 doble bed)", type: "Hotel", capacity: 4, price: 950000, priceDisplay: "Rp 950.000 / Unit", image: "/catalog_img/penginapan/penginapan_energi_baru/REB 5.jpg" },
+                // ruangan mleb
+                { id: 5, name: "Ruang volt", description: "Fasilitas ruang kelas/rapat untuk meeting dengan kapasitas total 100 orang.", type: "Ruangan", capacity: 100, price: 1500000, priceDisplay: "Rp 1.500.000", image: "/catalog_img/ruangan/ruangan volt/Ruang Volt 15.jpg" },
+                { id: 6, name: "Ruang Ampere", description: "Fasilitas ruang kelas/rapat untuk meeting dengan kapasitas total 40 orang.", type: "Ruangan", capacity: 40, price: 1500000, priceDisplay: "Rp 1.500.000", image: "/catalog_img/ruangan/ruangan ampere/Ruang Ampere 7.jpg" },
+                { id: 7, name: "Ruang Ohm", description: "Fasilitas ruang kelas/rapat untuk meeting dengan kapasitas total 40 orang.", type: "Ruangan", capacity: 30, price: 950000, priceDisplay: "Rp 950.000", image: "/catalog_img/ruangan/ruangan ampere/Ruang Ampere 7.jpg" },
+                { id: 8, name: "Ruang Tesla", description: "Fasilitas ruang kelas/rapat untuk meeting dengan kapasitas total 40 orang.", type: "Ruangan", capacity: 30, price: 950.000, priceDisplay: "Rp 950.000", image: "/catalog_img/ruangan/ruangan ampere/Ruang Ampere 7.jpg" },
+                { id: 9, name: "Ruang Kwh", description: "Fasilitas ruang kelas/rapat untuk meeting dengan kapasitas total 40 orang.", type: "Ruangan", capacity: 35, price: 950000, priceDisplay: "Rp 950.000", image: "/catalog_img/ruangan/ruangan ampere/Ruang Ampere 7.jpg" },
+                { id: 10, name: "Ruang Inspiring", description: "Fasilitas ruang kelas/rapat untuk meeting dengan kapasitas total 40 orang.", type: "Ruangan", capacity: 45, price: 1500000, priceDisplay: "Rp 1.500.000", image: "/catalog_img/ruangan/ruangan ampere/Ruang Ampere 7.jpg" },
+                { id: 11, name: "Ruang Explore", description: "Fasilitas ruang kelas/rapat untuk meeting dengan kapasitas total 40 orang.", type: "Ruangan", capacity: 45, price: 1500000, priceDisplay: "Rp 1.500.000", image: "/catalog_img/ruangan/ruangan ampere/Ruang Ampere 7.jpg" },
+                // fasilitas mleb
+                { id: 12, name: "Taman Tengah", description: "Deskripsi Taman Tengah", type: "Fasilitas", capacity: 100, price: 500000, priceDisplay: "Rp 500.000", image: "/catalog_img/fasilitas/fasilitas_a.jpg" },
+                { id: 13, name: "Taman Belakang", description: "Deskripsi Taman Belakang", type: "Fasilitas", capacity: 50, price: 375000, priceDisplay: "Rp 375.000", image: "/catalog_img/fasilitas/fasilitas_b.jpg" },
+                { id: 14, name: "Lapangan Olahraga", description: "Deskripsi Lapangan Olahraga", type: "Fasilitas", capacity: 30, price: 750000, priceDisplay: "Rp 750.000", image: "/catalog_img/fasilitas/fasilitas_c.jpg" },
+                { id: 15, name: "Aktivitas Olahraga", description: "Deskripsi Aktivitas Olahraga", type: "Fasilitas", capacity: 100, price: 100000, priceDisplay: "Rp 100.000", image: "/catalog_img/fasilitas/fasilitas_a.jpg" },
+                { id: 16, name: "Salasar Faraday", description: "Deskripsi Salasar Faraday", type: "Fasilitas", capacity: 50, price: 1150000, priceDisplay: "Rp 1.150.000", image: "/catalog_img/fasilitas/fasilitas_b.jpg" },
+                { id: 17, name: "Ruang Studio", description: "Deskripsi Ruang Studio", type: "Fasilitas", capacity: 10, price: 650000, priceDisplay: "Rp 650.000", image: "/catalog_img/fasilitas/fasilitas_c.jpg" },
+                // program mleb
+                { id: 18, name: "Taman Tengah", description: "Deskripsi Taman Tengah", type: "Program", capacity: 100, price: 500000, priceDisplay: "Rp 500.000", image: "/catalog_img/fasilitas/fasilitas_a.jpg" },
+                { id: 19, name: "Taman Belakang", description: "Deskripsi Taman Belakang", type: "Program", capacity: 50, price: 375000, priceDisplay: "Rp 375.000", image: "/catalog_img/fasilitas/fasilitas_b.jpg" },
+                { id: 20, name: "Lapangan Olahraga", description: "Deskripsi Lapangan Olahraga", type: "Program", capacity: 30, price: 750000, priceDisplay: "Rp 750.000", image: "/catalog_img/fasilitas/fasilitas_c.jpg" },
+                { id: 21, name: "Aktivitas Olahraga", description: "Deskripsi Aktivitas Olahraga", type: "Program", capacity: 100, price: 100000, priceDisplay: "Rp 100.000", image: "/catalog_img/fasilitas/fasilitas_a.jpg" },
+                { id: 22, name: "Salasar Faraday", description: "Deskripsi Salasar Faraday", type: "Program", capacity: 50, price: 1150000, priceDisplay: "Rp 1.150.000", image: "/catalog_img/fasilitas/fasilitas_b.jpg" },
+                { id: 23, name: "Ruang Studio", description: "Deskripsi Ruang Studio", type: "Program", capacity: 10, price: 650000, priceDisplay: "Rp 650.000", image: "/catalog_img/fasilitas/fasilitas_c.jpg" },
+            ];
+
+            function formatDate(dateStr) { const d = new Date(dateStr); return `${d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}, ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`; }
+            function showModal(modal) { const panel = modal.querySelector('.transform'); modal.classList.remove('hidden'); setTimeout(() => panel.classList.remove('scale-95', 'opacity-0'), 20); }
+            function hideModal(modal) { const panel = modal.querySelector('.transform'); panel.classList.add('scale-95', 'opacity-0'); setTimeout(() => modal.classList.add('hidden'), 300); }
+
+            function showStatusModal(type, title, message) {
+                const statusIcon = document.getElementById('status-icon'), statusTitle = document.getElementById('status-title'), statusMessage = document.getElementById('status-message'), statusCloseBtn = document.getElementById('status-close-btn');
+                statusIcon.innerHTML = type === 'success' ? `<svg class="w-20 h-20 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>` : `<svg class="w-20 h-20 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                statusTitle.className = `text-2xl font-bold ${type === 'success' ? 'text-green-600' : 'text-red-600'}`;
+                statusCloseBtn.className = `w-full py-3 text-white rounded-full ${type === 'success' ? 'bg-green-500 hover:bg-green-600' : 'bg-red-500 hover:bg-red-600'}`;
+                statusTitle.textContent = title; statusMessage.textContent = message; statusCloseBtn.textContent = 'Tutup'; showModal(statusModal);
+            }
+
+            function startTimer(duration, display) {
+                let timer = duration;
+                countdownInterval = setInterval(() => {
+                    let minutes = parseInt(timer / 60, 10); let seconds = parseInt(timer % 60, 10);
+                    minutes = minutes < 10 ? "0" + minutes : minutes; seconds = seconds < 10 ? "0" + seconds : seconds;
+                    display.textContent = `${minutes}:${seconds}`;
+                    if (--timer < 0) { clearInterval(countdownInterval); display.textContent = "Waktu Habis"; document.getElementById('final-payment-btn').disabled = true; }
+                }, 1000);
+            }
+
+            function generatePaymentDetails(method, details) {
+                const total = details.price + (details.price * 0.05);
+                let content = '';
+                switch (method) {
+                    case 'credit-card':
+                        content = `<div class="mt-4 p-4 border rounded-lg bg-gray-50 space-y-4"><div class="flex gap-2">${['visa', 'mastercard', 'jcb'].map(c => `<img src="https://i.imgur.com/${c === 'visa' ? '2SMej9f' : c === 'mastercard' ? 'x64G39R' : '234a9oV'}.png" class="h-6">`).join('')}</div><div><label class="text-sm font-medium">Nomor Kartu</label><input type="text" placeholder="xxxx xxxx xxxx xxxx" class="mt-1 p-2 w-full border rounded-md"></div><div><label class="text-sm font-medium">Nama Pemegang Kartu</label><input type="text" placeholder="Nama Lengkap" class="mt-1 p-2 w-full border rounded-md"></div><div class="grid grid-cols-2 gap-4"><div><label class="text-sm font-medium">Kadaluwarsa (MM/YY)</label><input type="text" placeholder="MM/YY" class="mt-1 p-2 w-full border rounded-md"></div><div><label class="text-sm font-medium">CVV</label><input type="text" placeholder="123" class="mt-1 p-2 w-full border rounded-md"></div></div></div>`;
+                        break;
+                    case 'bca-va':
+                        content = `<div class="mt-4 p-4 border rounded-lg bg-gray-50"><h4 class="font-semibold mb-2">BCA Virtual Account</h4><div class="flex justify-between items-center bg-white p-3 rounded"><span class="font-mono text-lg tracking-wider">8808${details.bookingId.slice(-8)}</span><button class="text-blue-600 text-sm font-semibold">SALIN</button></div><p class="text-xs mt-2 text-gray-500">Total Tagihan: <strong class="text-base">Rp ${total.toLocaleString('id-ID')}</strong></p></div>`;
+                        break;
+                    case 'gopay':
+                        content = `<div class="mt-4 p-4 border rounded-lg bg-gray-50 text-center"><h4 class="font-semibold mb-2">Pindai QRIS dengan GoPay</h4><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=BookingID:${details.bookingId}-Amount:${total}" alt="QR Code GoPay" class="mx-auto my-2 p-2 border bg-white"><p class="text-sm">1. Buka aplikasi Gojek.</p><p class="text-sm">2. Klik Bayar, lalu pindai kode QR di atas.</p></div>`;
+                        break;
+                }
+                return content;
+            }
+
+            function showPaymentPage(details) {
+                clearInterval(countdownInterval);
+                const subtotal = details.price; const serviceFee = subtotal * 0.05; const total = subtotal + serviceFee;
+                const bookingId = `MLEB-${Date.now().toString().slice(-6)}`;
+                details.bookingId = bookingId;
+
+                paymentPage.innerHTML = `<div class="max-w-7xl mx-auto"><header class="bg-white shadow-sm p-4 sticky top-0 z-10"><div class="flex items-center justify-between"><button id="back-to-search-btn" class="text-blue-600 font-semibold"><i class="fas fa-arrow-left mr-2"></i> Kembali</button><h1 class="text-xl font-bold text-gray-800">Detail Pesanan & Pembayaran</h1><div class="w-24"></div></div></header><div class="p-4 sm:p-6 lg:p-8"><div class="flex items-center mb-8"><div class="flex items-center text-blue-600"><span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">1</span><span class="ml-3 font-semibold text-lg">Detail</span></div><div class="flex-grow border-t-2 border-dashed border-gray-300 mx-4"></div><div class="flex items-center text-blue-600"><span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">2</span><span class="ml-3 font-semibold text-lg">Pembayaran</span></div></div><div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"><div class="lg:col-span-2 space-y-6"><div class="bg-white p-6 rounded-lg shadow-md"><h2 class="text-2xl font-bold mb-4 flex items-center gap-3"><i class="fas fa-user-circle text-blue-600"></i>Isi Detail Kontak</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><div><label class="block text-sm font-medium">Nama Lengkap</label><input type="text" class="mt-1 p-2 w-full border rounded-md" value="Budi Santoso"></div><div><label class="block text-sm font-medium">Nomor Ponsel</label><input type="tel" class="mt-1 p-2 w-full border rounded-md" value="081234567890"></div><div class="sm:col-span-2"><label class="block text-sm font-medium">Alamat Email</label><input type="email" class="mt-1 p-2 w-full border rounded-md" value="budi.santoso@example.com"><small class="text-gray-500">E-tiket akan dikirim ke email ini</small></div></div></div><div class="bg-white p-6 rounded-lg shadow-md"><h2 class="text-2xl font-bold mb-4 flex items-center gap-3"><i class="fas fa-credit-card text-blue-600"></i>Pilih Metode Pembayaran</h2><div class="space-y-4" id="payment-methods"><div><button class="payment-accordion-header w-full text-left font-semibold p-4 border rounded-lg flex justify-between items-center"><span><i class="far fa-credit-card mr-2"></i>Kartu Kredit/Debit</span><i class="fas fa-chevron-down"></i></button><div class="payment-accordion-content border-x border-b rounded-b-lg p-4"><div class="payment-option"><input type="radio" name="payment" id="credit-card" data-name="Kartu Kredit/Debit" class="hidden"><label for="credit-card" class="flex items-center p-3 border rounded-lg cursor-pointer">Bayar dengan Kartu Kredit/Debit</label></div><div class="payment-details-container"></div></div></div><div><button class="payment-accordion-header w-full text-left font-semibold p-4 border rounded-lg flex justify-between items-center"><span><i class="fas fa-university mr-2"></i>Transfer Virtual Account</span><i class="fas fa-chevron-down"></i></button><div class="payment-accordion-content border-x border-b rounded-b-lg p-4 space-y-2"><div class="payment-option"><input type="radio" name="payment" id="bca-va" data-name="BCA Virtual Account" class="hidden"><label for="bca-va" class="flex items-center p-3 border rounded-lg cursor-pointer"><img src="https://i.imgur.com/J2vjK5D.png" class="h-6 mr-4"> BCA Virtual Account</label></div><div class="payment-details-container"></div></div></div><div><button class="payment-accordion-header w-full text-left font-semibold p-4 border rounded-lg flex justify-between items-center"><span><i class="fas fa-wallet mr-2"></i>E-Wallet</span><i class="fas fa-chevron-down"></i></button><div class="payment-accordion-content border-x border-b rounded-b-lg p-4 space-y-2"><div class="payment-option"><input type="radio" name="payment" id="gopay" data-name="GoPay" class="hidden"><label for="gopay" class="flex items-center p-3 border rounded-lg cursor-pointer"><img src="https://i.imgur.com/1529d2Y.png" class="h-6 mr-4"> GoPay</label></div><div class="payment-details-container"></div></div></div></div></div></div><div class="lg:col-span-1"><div class="sticky top-24 space-y-6"><div class="bg-white p-6 rounded-lg shadow-md"><h3 class="text-xl font-bold mb-4">${details.name}</h3><div class="space-y-3 text-gray-600"><div class="flex items-start gap-3"><i class="fas fa-calendar-check mt-1 text-blue-500"></i><div><p class="font-semibold">Check-in</p><p>${formatDate(details.checkin)}</p></div></div><div class="flex items-start gap-3"><i class="fas fa-calendar-times mt-1 text-blue-500"></i><div><p class="font-semibold">Check-out</p><p>${formatDate(details.checkout)}</p></div></div><div class="flex items-start gap-3"><i class="fas fa-users mt-1 text-blue-500"></i><div><p class="font-semibold">Tamu</p><p>${details.guests} Orang</p></div></div></div><hr class="my-4"><div class="text-sm"><strong>ID Pemesanan:</strong> <span class="font-mono">${bookingId}</span></div></div><div class="bg-white p-6 rounded-lg shadow-md"><h3 class="text-xl font-bold mb-4">Rincian Harga</h3><div class="space-y-2"><div class="flex justify-between"><span>Harga Dasar</span><span>Rp ${subtotal.toLocaleString('id-ID')}</span></div><div class="flex justify-between"><span>Biaya Layanan (5%)</span><span>Rp ${serviceFee.toLocaleString('id-ID')}</span></div><hr class="my-2"><div class="flex justify-between font-bold text-lg"><span>Total</span><span class="text-blue-600">Rp ${total.toLocaleString('id-ID')}</span></div></div><div class="mt-4 text-center text-sm text-red-600 font-semibold">Selesaikan pembayaran dalam <span id="countdown-timer"></span></div><button id="final-payment-btn" disabled class="w-full mt-4 py-3 bg-gray-400 cursor-not-allowed text-white font-bold rounded-lg">Pilih Metode Pembayaran</button></div></div></div></div></div></div>`;
+                paymentPage.classList.remove('hidden', 'opacity-0');
+                startTimer(60 * 10, document.getElementById('countdown-timer'));
+
+                document.querySelectorAll('.payment-accordion-header').forEach(h => h.addEventListener('click', () => { document.querySelectorAll('.payment-accordion-header').forEach(oh => { if (oh !== h) oh.classList.remove('active') }); h.classList.toggle('active'); }));
+
+                document.getElementById('payment-methods').addEventListener('change', e => {
+                    if (e.target.name === 'payment') {
+                        document.querySelectorAll('.payment-details-container').forEach(c => c.innerHTML = '');
+                        const container = e.target.closest('.payment-option').nextElementSibling;
+                        container.innerHTML = generatePaymentDetails(e.target.id, details);
+                        const paymentBtn = document.getElementById('final-payment-btn');
+                        paymentBtn.disabled = false;
+                        paymentBtn.className = "w-full mt-4 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700";
+                        paymentBtn.innerHTML = `Bayar dengan ${e.target.dataset.name} - <strong>Rp ${total.toLocaleString('id-ID')}</strong>`;
+                    }
+                });
+
+                document.getElementById('back-to-search-btn').addEventListener('click', () => { paymentPage.classList.add('hidden', 'opacity-0'); clearInterval(countdownInterval); });
+                document.getElementById('final-payment-btn').addEventListener('click', () => { paymentPage.classList.add('hidden', 'opacity-0'); clearInterval(countdownInterval); showStatusModal('success', 'Pembayaran Berhasil', 'E-tiket Anda telah dikirim ke email dan nomor ponsel Anda.'); });
+            }
+
+            function renderResults(results, formNumber) {
+                resultsContent.innerHTML = '';
+                if (results.length === 0) {
+                    resultsContent.innerHTML = `<p class="col-span-full text-center text-gray-500">Tidak ada hasil ditemukan.</p>`;
+                } else {
+                    results.forEach(item => {
+                        resultsContent.innerHTML += `<div class="bg-white rounded-xl shadow-lg overflow-hidden transition-transform hover:scale-105"><img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover"><div class="p-5"><h4 class="font-bold text-xl">${item.name}</h4><p class="text-gray-600 text-sm">${item.description}</p><p class="font-semibold mt-2">${item.priceDisplay}</p><button class="mt-4 w-full py-2 bg-blue-500 text-white rounded-full font-semibold hover:bg-blue-600 book-now-btn" data-id="${item.id}" data-form="${formNumber}">Pesan Sekarang</button></div></div>`;
+                    });
+                }
+                resultsSection.classList.remove('hidden'); resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('.book-now-btn')) {
+                    const itemId = parseInt(e.target.dataset.id), formNum = e.target.dataset.form, selectedItem = experiences.find(exp => exp.id === itemId);
+                    if (selectedItem) showPaymentPage({ ...selectedItem, checkin: document.getElementById(`checkin-${formNum}`).value, checkout: document.getElementById(`checkout-${formNum}`).value, guests: document.getElementById(`guests-${formNum}`).value });
+                }
+            });
+
+            function setupForm(formNumber) {
+                const searchForm = document.getElementById(`search-form-${formNumber}`);
+                if (!searchForm) return;
+                searchForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    const guests = document.getElementById(`guests-${formNumber}`).value;
+                    const ticketType = document.getElementById(`ticket-type-${formNumber}`).value;
+                    const ticketTypeMapped = ticketType === 'room' ? 'Ruangan' : ticketType === 'facilities' ? 'Fasilitas' : ticketType;
+                    const filtered = experiences.filter(item => (item.capacity >= parseInt(guests)) && (ticketTypeMapped === 'all' || item.type === ticketTypeMapped));
+                    renderResults(filtered, formNumber);
+                });
+            }
+
+            setupForm(1); setupForm(2);
+            document.getElementById('status-close-btn').addEventListener('click', () => hideModal(statusModal));
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Mobile Nav Menu Logic ---
+            const navbarToggler = document.getElementById('navbar-toggler');
+            const mobileNavMenu = document.getElementById('mobile-nav-menu');
+            const mobileNavOverlay = document.getElementById('mobile-nav-overlay');
+            const closeMenuBtn = document.getElementById('close-menu-btn');
+
+            function toggleMobileMenu() {
+                mobileNavMenu.classList.toggle('translate-x-full');
+                mobileNavMenu.classList.toggle('show');
+                mobileNavOverlay.classList.toggle('hidden');
+                mobileNavOverlay.classList.toggle('opacity-0');
+                navbarToggler.classList.toggle('active');
+            }
+
+            navbarToggler.addEventListener('click', toggleMobileMenu);
+            closeMenuBtn.addEventListener('click', toggleMobileMenu);
+            mobileNavOverlay.addEventListener('click', toggleMobileMenu);
+
+            mobileNavMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (mobileNavMenu.classList.contains('show')) {
+                        toggleMobileMenu();
+                    }
+                });
+            });
+
+            // --- Catalog Carousel ---
+            const catalogData = [
+                { image: "/event_mleb/Event 1.jpg", title: "Pameran Sejarah Kelistrikan", description: "Mengungkap perjalanan listrik dari masa ke masa.", price: "Mulai Rp 50.000", rating: 4.8, details: "Interaktif & Edukatif", tag: "Populer" },
+                { image: "/event_mleb/Event 2.jpg", title: "Eksperimen Energi Terbarukan", description: "Pelajari cara kerja energi terbarukan dengan alat interaktif.", price: "Mulai Rp 45.000", rating: 4.7, details: "Praktis & Menarik" },
+                { image: "/event_mleb/Event 3.jpg", title: "Teater 5D Energi", description: "Nikmati film pendek tentang energi dengan efek 5D yang memukau.", price: "Mulai Rp 60.000", rating: 4.9, details: "Pengalaman Sinematik", tag: "Baru" },
+                { image: "/event_mleb/Event 4.jpg", title: "Kelas Interaktif Listrik", description: "Kelas interaktif untuk anak-anak dan dewasa, belajar sambil bermain.", price: "Mulai Rp 40.000", rating: 4.6, details: "Belajar Sambil Bermain" },
+                { image: "/event_mleb/Event 1.jpg", title: "Workshop Panel Surya Mini", description: "Pelajari cara membuat panel surya mini dalam workshop seru ini.", price: "Mulai Rp 70.000", rating: 4.8, details: "Hands-on Learning", tag: "Terbatas" },
+                { image: "/event_mleb/Event 2.jpg", title: "Wisma Energi Terbarukan", description: "Eksplorasi inovasi dan teknologi energi masa depan melalui simulasi.", price: "Mulai Rp 65.000", rating: 4.9, details: "Simulasi Canggih" },
+                { image: "/event_mleb/Event 3.jpg", title: "Laboratorium Listrik Interaktif", description: "Rasakan langsung bagaimana cara kerja sirkuit listrik yang aman.", price: "Mulai Rp 55.000", rating: 4.7, details: "Hands-on Experience" },
+                { image: "/event_mleb/Event 4.jpg", title: "Tur Virtual Museum", description: "Jelajahi seluruh koleksi museum dari kenyamanan rumah Anda.", price: "Gratis / Donasi", rating: 4.5, details: "Akses Online" }
+            ];
+
+            const catalogCarousel = document.getElementById('catalog-carousel');
+            const prevBtn = document.getElementById('prevCatalogBtn');
+            const nextBtn = document.getElementById('nextCatalogBtn');
+            const indicatorsContainer = document.getElementById('catalog-indicators');
+
+            function renderCatalogSlides() {
+                catalogCarousel.innerHTML = '';
+                catalogData.forEach(item => {
+                    const tagHtml = item.tag ? `<div class="absolute top-4 left-4 bg-yellow-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-full">${item.tag}</div>` : '';
+                    const slide = document.createElement('div');
+                    slide.className = 'carousel-slide flex-shrink-0 w-80 snap-start';
+                    slide.innerHTML = `<img src="${item.image}" alt="${item.title}" class="w-full h-100 object-cover">${tagHtml}`;
+                    catalogCarousel.appendChild(slide);
+                });
+                updateUI();
+            }
+
+            function updateUI() {
+                if (!catalogCarousel) return;
+                const scrollLeft = catalogCarousel.scrollLeft;
+                const maxScrollLeft = catalogCarousel.scrollWidth - catalogCarousel.clientWidth;
+                prevBtn.disabled = scrollLeft < 10;
+                nextBtn.disabled = scrollLeft > maxScrollLeft - 10;
+
+                const slideWidth = catalogCarousel.querySelector('.carousel-slide').offsetWidth + 24;
+                const activeIndex = Math.round(scrollLeft / slideWidth);
+                indicatorsContainer.innerHTML = '';
+                const numIndicators = Math.ceil(catalogData.length - (catalogCarousel.clientWidth / slideWidth) + 1);
+                for (let i = 0; i < numIndicators; i++) {
+                    const dot = document.createElement('button');
+                    dot.className = `indicator-dot w-3 h-3 rounded-full bg-white/40 transition-all duration-300`;
+                    if (i === activeIndex) dot.classList.add('active');
+                    dot.onclick = () => {
+                        catalogCarousel.scrollTo({ left: i * slideWidth, behavior: 'smooth' });
+                    };
+                    indicatorsContainer.appendChild(dot);
+                }
+            }
+
+            prevBtn.addEventListener('click', () => {
+                const slideWidth = catalogCarousel.querySelector('.carousel-slide').offsetWidth + 24;
+                catalogCarousel.scrollBy({ left: -slideWidth, behavior: 'smooth' });
+            });
+            nextBtn.addEventListener('click', () => {
+                const slideWidth = catalogCarousel.querySelector('.carousel-slide').offsetWidth + 24;
+                catalogCarousel.scrollBy({ left: slideWidth, behavior: 'smooth' });
+            });
+
+            let scrollTimer;
+            catalogCarousel.addEventListener('scroll', () => {
+                clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(updateUI, 150);
+            });
+            window.addEventListener('resize', updateUI);
+            renderCatalogSlides();
+
+            // --- Hero Carousel ---
+            const heroSlidesData = [
+                { image: "/hero_img/mleb depan.png", title: "Jelajahi Dunia Listrik & Energi Baru", subtitle: "Temukan pengetahuan dan inovasi terbaru di Museum Listrik dan Energi Baru Terbarukan. Pengalaman interaktif menanti Anda!" },
+                { image: "/hero_img/mlebtulisan.jpg", title: "Inovasi Tanpa Batas di Wisma Listrik", subtitle: "Saksikan bagaimana teknologi listrik mengubah dunia, dari masa lalu hingga masa depan yang cerah." },
+                { image: "/hero_img/teater-5d.jpg", title: "Pengalaman Imersif di Teater 5D Kami", subtitle: "Rasakan petualangan energi yang mendebarkan dengan visual, suara, dan sensasi yang memukau." },
+                { image: "/hero_img/Museum 5.jpg", title: "Jelajahi Dunia Listrik & Energi Baru", subtitle: "Temukan pengetahuan dan inovasi terbaru di Museum Listrik dan Energi Baru Terbarukan. Pengalaman interaktif menanti Anda!" },
+                { image: "/hero_img/Museum-listrik.jpg", title: "Jelajahi Dunia Listrik & Energi Baru", subtitle: "Temukan pengetahuan dan inovasi terbaru di Museum Listrik dan Energi Baru Terbarukan. Pengalaman interaktif menanti Anda!" }
+            ];
+
+            const heroCarouselContainer = document.getElementById('hero-carousel-container');
+            const heroTitleElement = document.getElementById('hero-title');
+            const heroSubtitleElement = document.getElementById('hero-subtitle');
+            const heroPrevBtn = document.getElementById('hero-prev-btn');
+            const heroNextBtn = document.getElementById('hero-next-btn');
+            const heroIndicatorsContainer = document.getElementById('hero-indicators');
+            let currentHeroSlide = 0;
+            let heroAutoplayInterval;
+
+            function renderHeroSlides() {
+                heroCarouselContainer.innerHTML = '';
+                heroIndicatorsContainer.innerHTML = '';
+                heroSlidesData.forEach((slideData, index) => {
+                    const slideDiv = document.createElement('div');
+                    slideDiv.className = `hero-carousel-slide ${index === 0 ? 'active' : ''}`;
+                    slideDiv.style.backgroundImage = `url('${slideData.image}')`;
+                    heroCarouselContainer.appendChild(slideDiv);
+
+                    const dot = document.createElement('button');
+                    dot.className = `w-3 h-3 rounded-full mx-1 transition-all duration-300 ${index === 0 ? 'bg-white' : 'bg-white/50'}`;
+                    dot.setAttribute('aria-label', `Go to hero slide ${index + 1}`);
+                    dot.onclick = () => showHeroSlide(index);
+                    heroIndicatorsContainer.appendChild(dot);
+                });
+                heroTitleElement.textContent = heroSlidesData[0].title;
+                heroSubtitleElement.textContent = heroSlidesData[0].subtitle;
+            }
+
+            function showHeroSlide(index) {
+                const slides = heroCarouselContainer.querySelectorAll('.hero-carousel-slide');
+                slides.forEach(slide => slide.classList.remove('active'));
+                slides[index].classList.add('active');
+
+                heroTitleElement.textContent = heroSlidesData[index].title;
+                heroSubtitleElement.textContent = heroSlidesData[index].subtitle;
+
+                const indicators = heroIndicatorsContainer.querySelectorAll('button');
+                indicators.forEach((dot, i) => {
+                    dot.className = `w-3 h-3 rounded-full mx-1 transition-all duration-300 ${i === index ? 'bg-white' : 'bg-white/50'}`;
+                });
+                currentHeroSlide = index;
+            }
+
+            function nextHeroSlide() { showHeroSlide((currentHeroSlide + 1) % heroSlidesData.length); }
+            function prevHeroSlide() { showHeroSlide((currentHeroSlide - 1 + heroSlidesData.length) % heroSlidesData.length); }
+            function startHeroAutoplay() { stopHeroAutoplay(); heroAutoplayInterval = setInterval(nextHeroSlide, 7000); }
+            function stopHeroAutoplay() { clearInterval(heroAutoplayInterval); }
+
+            heroPrevBtn.addEventListener('click', () => { prevHeroSlide(); startHeroAutoplay(); });
+            heroNextBtn.addEventListener('click', () => { nextHeroSlide(); startHeroAutoplay(); });
+            document.querySelector('.hero').addEventListener('mouseenter', stopHeroAutoplay);
+            document.querySelector('.hero').addEventListener('mouseleave', startHeroAutoplay);
+
+            renderHeroSlides();
+            showHeroSlide(0);
+            startHeroAutoplay();
+
+            // Utility Buttons
+            const mainUtilBtn = document.getElementById('mainUtilBtn');
+            const utilBtnGroup = document.getElementById('utilBtnGroup');
+            if (mainUtilBtn) {
+                mainUtilBtn.addEventListener('click', () => {
+                    utilBtnGroup.classList.toggle('util-btn-group-show');
+                    const mainIcon = mainUtilBtn.querySelector('i');
+                    mainIcon.classList.toggle('fa-headset');
+                    mainIcon.classList.toggle('fa-times');
+                    document.querySelectorAll('.util-btn:not(#mainUtilBtn)').forEach(btn => btn.classList.toggle('hidden'));
+                });
+            }
+
+            // Review Section Logic
+            const initialReviews = [
+                 { name: 'Budi Santoso', date: '2 hari yang lalu', rating: 5, text: 'Pengalaman yang luar biasa! Pelayanannya sangat cepat dan produknya melebihi ekspektasi. Desainnya elegan dan fungsional. Pasti akan merekomendasikan kepada teman-teman!', images: ['https://picsum.photos/seed/picsum1/100/100', 'https://picsum.photos/seed/picsum2/100/100'], avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704d' },
+                 { name: 'Anita Wijaya', date: '5 hari yang lalu', rating: 4.5, text: 'Sangat puas dengan pembelian ini. Kualitas bahannya premium dan sangat nyaman digunakan. Hanya saja pengirimannya sedikit terlambat, tapi secara keseluruhan sangat bagus.', images: [], avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704e' },
+                 { name: 'Rahmat Hidayat', date: '1 minggu yang lalu', rating: 5, text: 'Awalnya ragu, tapi ternyata kualitasnya juara. Fitur-fiturnya sangat membantu pekerjaan saya sehari-hari. Tim support juga sangat responsif. Two thumbs up!', images: ['https://picsum.photos/seed/picsum3/100/100'], avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704f' },
+                 { name: 'Citra Lestari', date: '2 minggu yang lalu', rating: 4, text: 'Produknya bagus, sesuai deskripsi. Mungkin bisa ditambahkan variasi warna lain agar lebih banyak pilihan. Tapi dari segi fungsi sudah sangat memuaskan.', images: [], avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704g' },
+                 { name: 'Doni Firmansyah', date: '3 minggu yang lalu', rating: 5, text: 'Tidak pernah kecewa dengan MLEB. Ini pembelian saya yang ketiga kalinya dan kualitasnya selalu konsisten. Terima kasih!', images: [], avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704h' }
+            ];
+            const track = document.getElementById('review-slider-track');
+            const reviewCountSpan = document.getElementById('review-count');
+            let allReviews = [...initialReviews];
+
+            const createReviewCard = (review) => {
+                const imagesHTML = review.images.map(src => `<img src="${src}" alt="Review Image" class="review-image w-16 h-16 rounded-md object-cover cursor-pointer hover:opacity-80 transition-opacity">`).join('');
+                const card = document.createElement('div');
+                card.className = "review-card flex-shrink-0 w-full md:w-1/2 lg:w-1/3 p-4";
+                card.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-xl p-6 h-full flex flex-col shadow-sm hover:shadow-lg transition-shadow duration-300"><div class="flex items-start mb-4"><img src="${review.avatar}" alt="Avatar ${review.name}" class="w-12 h-12 rounded-full mr-4 border-2 border-indigo-200"><div><h4 class="font-bold text-gray-800">${review.name}</h4><p class="text-sm text-gray-500">${review.date}</p></div><div class="ml-auto text-yellow-400 flex items-center gap-1"><span>${review.rating.toFixed(1)}</span><i class="fa-solid fa-star"></i></div></div><p class="text-gray-600 leading-relaxed flex-grow">"${review.text}"</p>${review.images.length > 0 ? `<div class="mt-4 flex gap-2">${imagesHTML}</div>` : ''}</div>`;
+                return card;
+            };
+
+            const renderReviews = () => {
+                track.innerHTML = '';
+                allReviews.forEach(review => track.appendChild(createReviewCard(review)));
+                reviewCountSpan.textContent = allReviews.length.toLocaleString();
+            };
+
+            renderReviews();
+            // ... (rest of the review carousel, modal, and lightbox logic)
+        });
+    </script>
+</body>
+
+</html>

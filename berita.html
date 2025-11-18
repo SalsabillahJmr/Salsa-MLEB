@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lentera - Portal Berita Museum Listrik</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Teko:wght@600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Variabel Warna untuk Tema */
+        :root {
+            --primary-color: #0a2463;  /* Biru Tua (Kelistrikan Malam) */
+            --secondary-color: #ffd700; /* Kuning Emas (Cahaya & Energi) */
+            --background-color: #f0f4f8; /* Abu-abu terang kebiruan */
+            --text-color: #333333;
+            --card-bg-color: #ffffff;
+            --font-display: 'Teko', sans-serif;
+            --font-body: 'Roboto', sans-serif;
+        }
+
+        /* Pengaturan Dasar */
+        body {
+            font-family: var(--font-body);
+            margin: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header dan Navigasi */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 2.5em;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo-accent {
+            color: var(--secondary-color);
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        nav li {
+            margin-left: 25px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--secondary-color);
+        }
+        
+        /* Berita Utama (Hero Section) */
+        .hero {
+            position: relative;
+            height: 50vh;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://via.placeholder.com/1200x600.png?text=Pameran+Tesla+&+Edison');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+        .hero h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-family: var(--font-display);
+        }
+
+        .hero p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .hero-button {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            padding: 12px 25px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .hero-button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Grid Berita */
+        main {
+            padding: 40px 0;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2.8em;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .news-card {
+            background-color: var(--card-bg-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .news-card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .news-card-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-card-category {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            align-self: flex-start;
+        }
+        
+        .news-card-category.event { background-color: #c0392b; }
+        .news-card-category.koleksi { background-color: #27ae60; }
+        .news-card-category.edukasi { background-color: #8e44ad; }
+
+        .news-card h3 {
+            font-size: 1.4em;
+            margin: 0 0 10px 0;
+            color: var(--primary-color);
+        }
+
+        .news-card p {
+            font-size: 1em;
+            line-height: 1.6;
+            flex-grow: 1;
+            margin-bottom: 15px;
+        }
+
+        .read-more-link {
+            text-decoration: none;
+            color: var(--primary-color);
+            font-weight: bold;
+            align-self: flex-end;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+        
+        /* Responsif untuk Mobile */
+        @media (max-width: 768px) {
+            .logo { font-size: 2em; }
+            nav { display: none; } /* Sederhana, sembunyikan nav di mobile */
+            .hero { height: 60vh; }
+            .hero h1 { font-size: 2.2em; }
+            .hero p { font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <div class="container hero-content">
+            <h1>Pameran Interaktif 'Jejak Tesla & Edison' Resmi Dibuka!</h1>
+            <p>Rasakan langsung rivalitas dua jenius kelistrikan yang mengubah dunia. Coba berbagai replika penemuan mereka di pameran terbaru kami.</p>
+            <a href="#" class="hero-button">Lihat Detail Pameran</a>
+        </div>
+    </section>
+
+    <main class="container">
+        <h2 class="section-title">Berita & Agenda Terbaru</h2>
+        <div class="news-grid">
+            <article class="news-card">
+                <img src="https://via.placeholder.com/400x250.png?text=Workshop+Robotika" alt="Workshop Robotika" class="news-card-img">
+                <div class="news-card-content">
+                    <span class="news-card-category event">Agenda</span>
+                    <h3>Serunya Workshop Robotika Dasar untuk Anak di Akhir Pekan</h3>
+                    <p>Museum Listrik kembali mengadakan workshop favorit untuk anak usia 8-12 tahun. Belajar merakit dan memprogram robot sederhana!</p>
+                    <a href="#" class="read-more-link">Daftar Sekarang &rarr;</a>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <img src="https://via.placeholder.com/400x250.png?text=Mesin+Uap" alt="Mesin Uap" class="news-card-img">
+                <div class="news-card-content">
+                    <span class="news-card-category koleksi">Sorotan Koleksi</span>
+                    <h3>Mesin Uap Peninggalan Belanda: Saksi Bisu Awal Elektrifikasi</h3>
+                    <p>Lihat dari dekat salah satu koleksi tertua kami, mesin uap yang menjadi cikal bakal pembangkit listrik di era kolonial.</p>
+                    <a href="#" class="read-more-link">Jelajahi Koleksi &rarr;</a>
+                </div>
+            </article>
+
+            <article class="news-card">
+                <img src="https://via.placeholder.com/400x250.png?text=Panel+Surya" alt="Panel Surya" class="news-card-img">
+                <div class="news-card-content">
+                    <span class="news-card-category edukasi">Edukasi</span>
+                    <h3>Bagaimana Panel Surya di Atap Museum Bekerja?</h3>
+                    <p>Cari tahu cara museum kami memanfaatkan energi matahari untuk operasional sehari-hari melalui artikel edukasi terbaru kami.</p>
+                    <a href="#" class="read-more-link">Baca Selengkapnya &rarr;</a>
+                </div>
+            </article>
+            
+            <article class="news-card">
+                <img src="https://via.placeholder.com/400x250.png?text=Tiket+Online" alt="Tiket Online" class="news-card-img">
+                <div class="news-card-content">
+                    <span class="news-card-category event">Informasi</span>
+                    <h3>Kini Lebih Mudah! Museum Luncurkan Sistem Tiket Online Baru</h3>
+                    <p>Hindari antrean panjang dengan membeli tiket kunjungan Anda secara online melalui situs web resmi kami. Rencanakan kunjungan Anda!</p>
+                    <a href="#" class="read-more-link">Beli Tiket &rarr;</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    
+
+</body>
+</html>
